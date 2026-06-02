@@ -1,0 +1,3 @@
+CREATETABLE test_table(
+    id BIGSERIALPRIMARYKEY
+);
