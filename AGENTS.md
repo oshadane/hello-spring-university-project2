@@ -308,6 +308,112 @@ Verification completed:
 * Registration, login, refresh-token rotation, and current-user endpoints were verified.
 * Unauthenticated access to `GET /api/me` returns HTTP 401.
 
+### Product Module
+
+The Product Module foundation has been implemented.
+
+Expected package:
+
+```text
+src/main/java/com/hellospring/product
+```
+
+Implemented domain objects:
+
+```text
+Category
+Product
+ProductVariant
+ProductImage
+ProductStatus
+```
+
+Implemented Product status values:
+
+```text
+DRAFT
+ACTIVE
+OUT_OF_STOCK
+DEACTIVATED
+```
+
+Implemented public endpoints:
+
+```text
+GET /api/products
+GET /api/products/{productId}
+GET /api/products/sku/{sku}
+GET /api/categories
+```
+
+Implemented OWNER and STOCK_MANAGER endpoints:
+
+```text
+POST /api/admin/products
+PUT /api/admin/products/{productId}
+DELETE /api/admin/products/{productId}
+POST /api/admin/categories
+```
+
+Important Product behavior:
+
+* Product IDs, category IDs, variant IDs, and image IDs use UUID.
+* A Product is the main catalogue record.
+* A ProductVariant is a SKU, size, and color-level version of a Product.
+* Product does not directly store one stock quantity.
+* Initial available quantity may be supplied during Product creation.
+* Damaged quantity and reserved quantity default to zero.
+* No StockMovement or Inventory workflow was implemented.
+* Product creation validates duplicate SKUs.
+* Public listing supports pagination, optional category filtering, and simple name keyword search.
+* Public Product lookup returns only products with `status = ACTIVE` and `is_active = true`.
+* Product deactivation is a soft delete and also deactivates variants.
+* Product entities are never returned directly from controllers.
+* Product responses do not expose `createdBy` or `updatedBy`.
+* Product, Variant, Category, and Image timestamps are populated before create/update responses are mapped.
+
+Product Flyway migration:
+
+```text
+V4__create_product_tables.sql
+```
+
+Tables created:
+
+```text
+categories
+products
+product_variants
+product_images
+```
+
+Security integration:
+
+* Public GET access is allowed for `/api/products/**` and `/api/categories`.
+* All `/api/admin/**` routes require `OWNER` or `STOCK_MANAGER`.
+* Missing or invalid authentication returns HTTP 401 with the common JSON error shape.
+* Authenticated users without an allowed admin role return HTTP 403 with `Access denied`.
+* Missing routes return HTTP 404 instead of being converted to HTTP 500.
+* Public registration still always creates a `CUSTOMER`, even if the request body includes a role property.
+* After manually changing a user's role in the database for local testing, log in again to receive a new access token with the updated role.
+
+Verification completed:
+
+* Maven tests pass with 8 tests.
+* Spring Boot starts successfully.
+* Flyway migration V4 applies and validates successfully.
+* Public Product and Category endpoints were verified.
+* OWNER Product create, update, and deactivate operations were verified.
+* CUSTOMER access to admin Product routes returns HTTP 403.
+* Unauthenticated access to admin Product routes returns HTTP 401.
+* Existing registration, login, refresh-token, and current-user behavior remains functional.
+
+Detailed implementation explanation:
+
+```text
+explanation/4.product-module-sprint.md
+```
+
 ## Current Roadmap
 
 Current stage:
