@@ -1,8 +1,11 @@
 package com.hellospring.auth.security;
 
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.MediaType;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -15,7 +18,6 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import org.springframework.http.HttpStatus;
 
 @Configuration
 @EnableWebSecurity
@@ -34,10 +36,20 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(exceptions -> exceptions
                         .authenticationEntryPoint((request, response, exception) ->
-                                response.sendError(HttpStatus.UNAUTHORIZED.value(), "Authentication required")))
+                                writeErrorResponse(response, HttpServletResponse.SC_UNAUTHORIZED, "Authentication required"))
+                        .accessDeniedHandler((request, response, exception) ->
+                                writeErrorResponse(response, HttpServletResponse.SC_FORBIDDEN, "Access denied")))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/refresh-token").permitAll()
-                        .requestMatchers("/api/products/**", "/api/shop/status").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/categories", "/api/shop/status")
+                        .permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/admin/products", "/api/admin/categories")
+                        .hasAnyRole("OWNER", "STOCK_MANAGER")
+                        .requestMatchers(HttpMethod.PUT, "/api/admin/products/**")
+                        .hasAnyRole("OWNER", "STOCK_MANAGER")
+                        .requestMatchers(HttpMethod.DELETE, "/api/admin/products/**")
+                        .hasAnyRole("OWNER", "STOCK_MANAGER")
+                        .requestMatchers("/api/admin/**").hasAnyRole("OWNER", "STOCK_MANAGER")
                         .requestMatchers("/api/me").authenticated()
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider)
@@ -61,5 +73,12 @@ public class SecurityConfig {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
+    }
+
+    private void writeErrorResponse(HttpServletResponse response, int status, String message) throws java.io.IOException {
+        response.setStatus(status);
+        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+        response.getWriter().write(
+                "{\"success\":false,\"message\":\"" + message + "\",\"errors\":[]}");
     }
 }
