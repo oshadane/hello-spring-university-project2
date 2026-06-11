@@ -1,3 +1,3 @@
-CREATETABLE test_table(
-    id BIGSERIALPRIMARYKEY
+CREATE TABLE test_table (
+    id BIGSERIAL PRIMARY KEY
 );
