@@ -50,6 +50,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/admin/products/**")
                         .hasAnyRole("OWNER", "STOCK_MANAGER")
                         .requestMatchers("/api/inventory/**").hasAnyRole("OWNER", "STOCK_MANAGER")
+                        .requestMatchers("/api/qr/**").hasAnyRole("OWNER", "STOCK_MANAGER")
                         .requestMatchers("/api/admin/**").hasAnyRole("OWNER", "STOCK_MANAGER")
                         .requestMatchers("/api/me").authenticated()
                         .anyRequest().authenticated())
