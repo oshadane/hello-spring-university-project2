@@ -1,0 +1,12 @@
+package com.hellospring.shop.entity;
+
+public enum ShopSettingKey {
+    SHOP_OPEN_STATUS,
+    SHOP_STATUS_MESSAGE,
+    SHOP_OPEN_TIME,
+    SHOP_CLOSE_TIME,
+    SHOP_TIMEZONE,
+    SHOP_CONTACT_NUMBER,
+    SHOP_ADDRESS,
+    APPOINTMENT_SLOT_DURATION_MINUTES
+}
