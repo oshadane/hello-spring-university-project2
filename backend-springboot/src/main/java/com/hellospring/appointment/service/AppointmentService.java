@@ -18,6 +18,7 @@ import com.hellospring.common.exception.ResourceNotFoundException;
 import com.hellospring.common.exception.UnauthorizedException;
 import com.hellospring.favorite.entity.Favorite;
 import com.hellospring.favorite.repository.FavoriteRepository;
+import com.hellospring.notification.service.NotificationService;
 import com.hellospring.product.entity.ProductVariant;
 import com.hellospring.user.entity.Role;
 import com.hellospring.user.entity.User;
@@ -30,6 +31,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.access.AccessDeniedException;
@@ -42,6 +44,7 @@ import org.springframework.validation.annotation.Validated;
 @Service
 @RequiredArgsConstructor
 @Validated
+@Slf4j
 public class AppointmentService {
 
     private static final String APPOINTMENT_NOT_FOUND_MESSAGE = "Appointment not found";
@@ -53,6 +56,7 @@ public class AppointmentService {
     private final FavoriteRepository favoriteRepository;
     private final UserRepository userRepository;
     private final AppointmentMapper appointmentMapper;
+    private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
     public List<AvailableSlotResponse> getAvailableSlots(@NotNull LocalDate date) {
@@ -98,7 +102,9 @@ public class AppointmentService {
         slot.setBookedCount(slot.getBookedCount() + 1);
         appointmentSlotRepository.save(slot);
 
-        return appointmentMapper.toAppointmentResponse(appointmentRepository.saveAndFlush(appointment));
+        Appointment savedAppointment = appointmentRepository.saveAndFlush(appointment);
+        initializeNotifications(savedAppointment.getId());
+        return appointmentMapper.toAppointmentResponse(savedAppointment);
     }
 
     @Transactional(readOnly = true)
@@ -172,6 +178,29 @@ public class AppointmentService {
                 .quantityAtBooking(availableQuantity)
                 .inStockAtBooking(availableQuantity > 0)
                 .build();
+    }
+
+    private void initializeNotifications(UUID appointmentId) {
+        runNotificationAction(
+                appointmentId,
+                "send appointment confirmation",
+                () -> notificationService.sendAppointmentConfirmation(appointmentId));
+        runNotificationAction(
+                appointmentId,
+                "schedule appointment reminder",
+                () -> notificationService.scheduleAppointmentReminder(appointmentId));
+        runNotificationAction(
+                appointmentId,
+                "schedule stock status reminder",
+                () -> notificationService.scheduleStockStatusReminder(appointmentId));
+    }
+
+    private void runNotificationAction(UUID appointmentId, String action, Runnable notificationAction) {
+        try {
+            notificationAction.run();
+        } catch (RuntimeException exception) {
+            log.warn("Could not {} for appointment {}: {}", action, appointmentId, exception.getMessage());
+        }
     }
 
     private void validateBookableSlot(AppointmentSlot slot) {
