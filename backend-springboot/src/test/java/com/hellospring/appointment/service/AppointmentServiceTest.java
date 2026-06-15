@@ -3,6 +3,7 @@ package com.hellospring.appointment.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -24,6 +25,7 @@ import com.hellospring.common.exception.ConflictException;
 import com.hellospring.favorite.entity.Favorite;
 import com.hellospring.favorite.entity.FavoriteSource;
 import com.hellospring.favorite.repository.FavoriteRepository;
+import com.hellospring.notification.service.NotificationService;
 import com.hellospring.product.entity.Product;
 import com.hellospring.product.entity.ProductVariant;
 import com.hellospring.user.entity.Role;
@@ -43,6 +45,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -65,6 +68,9 @@ class AppointmentServiceTest {
     @Mock
     private UserRepository userRepository;
 
+    @Mock
+    private NotificationService notificationService;
+
     private AppointmentService appointmentService;
 
     @BeforeEach
@@ -74,7 +80,8 @@ class AppointmentServiceTest {
                 appointmentSlotRepository,
                 favoriteRepository,
                 userRepository,
-                new AppointmentMapper());
+                new AppointmentMapper(),
+                notificationService);
 
         lenient().when(appointmentRepository.saveAndFlush(any(Appointment.class)))
                 .thenAnswer(invocation -> {
@@ -160,6 +167,32 @@ class AppointmentServiceTest {
         assertThat(appointmentCaptor.getValue().getFavoriteSnapshots())
                 .allSatisfy(snapshot -> assertThat(snapshot.getAppointment()).isSameAs(appointmentCaptor.getValue()));
         verify(appointmentSlotRepository).save(slot);
+        verify(notificationService).sendAppointmentConfirmation(response.id());
+        verify(notificationService).scheduleAppointmentReminder(response.id());
+        verify(notificationService).scheduleStockStatusReminder(response.id());
+    }
+
+    @Test
+    void bookAppointmentStillSucceedsWhenNotificationSetupFails() {
+        User customer = authenticate(Role.CUSTOMER);
+        AppointmentSlot slot = slot(LocalDate.now().plusDays(1), 2, 0);
+        when(appointmentSlotRepository.findByIdAndIsActiveTrue(slot.getId())).thenReturn(Optional.of(slot));
+        when(appointmentRepository.existsByCustomerIdAndAppointmentDateAndStatus(
+                customer.getId(), slot.getSlotDate(), AppointmentStatus.BOOKED))
+                .thenReturn(false);
+        when(favoriteRepository.findByCustomerId(customer.getId(), Pageable.unpaged()))
+                .thenReturn(Page.empty());
+        doThrow(new IllegalStateException("Notification setup unavailable"))
+                .when(notificationService)
+                .sendAppointmentConfirmation(any(UUID.class));
+
+        AppointmentResponse response =
+                appointmentService.bookAppointment(new BookAppointmentRequest(slot.getId(), null));
+
+        assertThat(response.status()).isEqualTo(AppointmentStatus.BOOKED);
+        verify(appointmentRepository).saveAndFlush(any(Appointment.class));
+        verify(notificationService).scheduleAppointmentReminder(response.id());
+        verify(notificationService).scheduleStockStatusReminder(response.id());
     }
 
     @Test

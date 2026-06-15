@@ -54,6 +54,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/favorites", "/api/favorites/**").hasRole("CUSTOMER")
                         .requestMatchers("/api/appointments", "/api/appointments/**").hasRole("CUSTOMER")
                         .requestMatchers("/api/admin/appointment-slots").hasRole("OWNER")
+                        .requestMatchers("/api/admin/notifications/**").hasRole("OWNER")
                         .requestMatchers("/api/admin/**").hasAnyRole("OWNER", "STOCK_MANAGER")
                         .requestMatchers("/api/me").authenticated()
                         .anyRequest().authenticated())

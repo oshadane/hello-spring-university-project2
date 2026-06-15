@@ -1,0 +1,12 @@
+package com.hellospring.notification.entity;
+
+public enum NotificationType {
+    REGISTRATION_CONFIRMATION,
+    EMAIL_VERIFICATION,
+    APPOINTMENT_CONFIRMATION,
+    APPOINTMENT_REMINDER,
+    STOCK_STATUS_REMINDER,
+    PASSWORD_RESET,
+    ORDER_CONFIRMATION,
+    PAYMENT_RECEIPT
+}
