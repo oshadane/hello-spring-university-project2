@@ -1,6 +1,7 @@
 package com.hellospring.common.exception;
 
 import com.hellospring.common.response.ErrorResponse;
+import com.hellospring.image_search.exception.ImageSearchUnavailableException;
 import jakarta.validation.ConstraintViolationException;
 import java.util.List;
 import org.springframework.http.HttpStatus;
@@ -42,6 +43,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleUnauthorized(UnauthorizedException exception) {
         return ResponseEntity
                 .status(HttpStatus.UNAUTHORIZED)
+                .body(ErrorResponse.of(exception.getMessage()));
+    }
+
+    @ExceptionHandler(ImageSearchUnavailableException.class)
+    public ResponseEntity<ErrorResponse> handleImageSearchUnavailable(ImageSearchUnavailableException exception) {
+        return ResponseEntity
+                .status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(ErrorResponse.of(exception.getMessage()));
     }
 
