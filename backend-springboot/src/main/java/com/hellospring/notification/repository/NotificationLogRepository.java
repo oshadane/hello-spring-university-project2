@@ -13,6 +13,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface NotificationLogRepository extends JpaRepository<NotificationLog, UUID> {
 
+    long countByStatus(NotificationStatus status);
+
+    long countByStatusAndCreatedAtBetween(
+            NotificationStatus status,
+            LocalDateTime start,
+            LocalDateTime end);
+
     Page<NotificationLog> findByRecipientUserId(UUID recipientUserId, Pageable pageable);
 
     Page<NotificationLog> findByStatus(NotificationStatus status, Pageable pageable);

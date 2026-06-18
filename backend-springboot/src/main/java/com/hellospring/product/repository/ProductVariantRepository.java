@@ -14,6 +14,53 @@ import org.springframework.data.repository.query.Param;
 
 public interface ProductVariantRepository extends JpaRepository<ProductVariant, UUID> {
 
+    long countByIsActiveTrue();
+
+    @Query("select coalesce(sum(variant.availableQuantity), 0) from ProductVariant variant")
+    Long sumAvailableQuantity();
+
+    @Query("select coalesce(sum(variant.damagedQuantity), 0) from ProductVariant variant")
+    Long sumDamagedQuantity();
+
+    @Query("""
+            select count(variant)
+            from ProductVariant variant
+            join variant.product product
+            where variant.isActive = true
+              and product.isActive = true
+              and product.status = :status
+              and variant.availableQuantity <= :threshold
+            """)
+    long countLowStockActiveVariants(
+            @Param("threshold") Integer threshold,
+            @Param("status") ProductStatus status);
+
+    @Query("""
+            select count(variant)
+            from ProductVariant variant
+            join variant.product product
+            where variant.isActive = true
+              and product.isActive = true
+              and product.status = :status
+              and variant.availableQuantity = 0
+            """)
+    long countOutOfStockActiveVariants(@Param("status") ProductStatus status);
+
+    @Query("""
+            select variant
+            from ProductVariant variant
+            join fetch variant.product product
+            where variant.isActive = true
+              and product.isActive = true
+              and product.status = :status
+              and variant.availableQuantity <= :threshold
+            order by variant.availableQuantity asc, product.name asc, variant.sku asc
+            """)
+    List<ProductVariant> findLowStockActiveVariants(
+            @Param("status") ProductStatus status,
+            @Param("threshold") Integer threshold,
+            Pageable pageable);
+
     Optional<ProductVariant> findBySku(String sku);
 
     Optional<ProductVariant> findBySkuAndIsActiveTrue(String sku);

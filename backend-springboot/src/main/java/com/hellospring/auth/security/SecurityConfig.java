@@ -59,6 +59,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/notifications/**").hasRole("OWNER")
                         .requestMatchers("/api/admin/chatbot/**").hasRole("OWNER")
                         .requestMatchers("/api/admin/image-search/**").hasRole("OWNER")
+                        .requestMatchers("/api/admin/dashboard/**").hasRole("OWNER")
                         .requestMatchers(HttpMethod.PUT, "/api/admin/shop/status").hasRole("OWNER")
                         .requestMatchers(HttpMethod.GET, "/api/chatbot/conversations/**").hasRole("CUSTOMER")
                         .requestMatchers("/api/image-search/my/logs").hasRole("CUSTOMER")
