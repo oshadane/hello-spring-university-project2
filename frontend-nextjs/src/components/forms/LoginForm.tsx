@@ -1,13 +1,16 @@
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { authService } from '@/services/authService';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
 import { ROUTES } from '@/constants/routes';
+import { getRoleHome } from '@/components/auth/ProtectedRoute';
 import Link from 'next/link';
 
 export const LoginForm = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const { login } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -25,31 +28,15 @@ export const LoginForm = () => {
 
     setIsLoading(true);
     try {
-      const response = await authService.login({ email, password });
-      
-      if (response.success && response.data) {
-        let user = response.data.user;
-        
-        if (!user) {
-          const meResponse = await authService.getMe();
-          if (meResponse.success && meResponse.data) {
-            user = meResponse.data;
-          } else {
-            setError('Failed to fetch user profile.');
-            setIsLoading(false);
-            return;
-          }
-        }
+      const user = await login({ email, password });
 
-        if (user.role === 'OWNER') {
-          router.push(ROUTES.ADMIN_DASHBOARD);
-        } else if (user.role === 'STOCK_MANAGER') {
-          router.push(ROUTES.STOCK_PRODUCTS);
-        } else {
-          router.push(ROUTES.PRODUCTS);
-        }
+      // Check for a ?redirect= query param first
+      const redirectPath = searchParams.get('redirect');
+      if (redirectPath) {
+        router.push(redirectPath);
       } else {
-        setError(response.message || 'Login failed. Please check your credentials.');
+        // Otherwise redirect based on role
+        router.push(getRoleHome(user.role));
       }
     } catch (err: unknown) {
       if (err instanceof Error) {
