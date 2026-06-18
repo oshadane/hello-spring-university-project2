@@ -187,11 +187,11 @@ function AppointmentsContent() {
           <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
             <div>
               <Link
-                href={ROUTES.PRODUCTS}
+                href={ROUTES.CUSTOMER_PORTAL}
                 className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--spring-olive)]/70 hover:text-[var(--spring-olive)] transition-colors mb-4"
               >
                 <ChevronRight className="h-3.5 w-3.5 rotate-180" />
-                Back to collections
+                Back to customer portal
               </Link>
               <h1 className="text-3xl lg:text-5xl font-[family-name:var(--font-playfair)] font-bold tracking-tight text-base-content">
                 My Appointments

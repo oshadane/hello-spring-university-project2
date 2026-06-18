@@ -87,6 +87,18 @@ export async function apiPut<TRequest, TResponse>(
   });
 }
 
+export async function apiPatch<TRequest, TResponse>(
+  path: string,
+  body?: TRequest,
+  options?: RequestInit
+): Promise<TResponse> {
+  return request<TResponse>(path, {
+    ...options,
+    method: 'PATCH',
+    body: body ? JSON.stringify(body) : undefined,
+  });
+}
+
 export async function apiDelete<TResponse = void>(
   path: string,
   options?: RequestInit

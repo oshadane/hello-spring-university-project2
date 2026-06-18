@@ -57,6 +57,7 @@ POST /api/auth/refresh-token
 
 Customer:
 GET /api/me
+PATCH /api/me
 POST /api/favorites/**
 GET /api/favorites/**
 DELETE /api/favorites/**
@@ -148,4 +149,3 @@ GET /api/appointments/customer/{otherCustomerId}
 ```
 
 unless the user is Owner.
-

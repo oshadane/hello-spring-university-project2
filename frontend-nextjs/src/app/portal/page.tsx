@@ -27,15 +27,15 @@ import { Appointment } from '@/types/appointment';
 import { PaginatedResponse } from '@/types/api';
 import { ROUTES } from '@/constants/routes';
 
+const SIDEBAR_LINKS = [
+  { label: 'My Favorites', icon: Heart, section: 'favorites' },
+  { label: 'Appointments', icon: Calendar, section: 'appointments' },
+  { label: 'Account Details', icon: User, section: 'account' },
+];
+
 // ────────────────────────────────────────────────────────
 // Sidebar Navigation
 // ────────────────────────────────────────────────────────
-
-const SIDEBAR_LINKS = [
-  { label: 'My Favorites', icon: Heart, section: 'favorites' },
-  { label: 'Book Appointments', icon: Calendar, section: 'appointments' },
-  { label: 'Account Details', icon: User, section: 'account' },
-];
 
 // ────────────────────────────────────────────────────────
 // Stock badge helper
@@ -128,7 +128,7 @@ export default function CustomerPortalPage() {
 function CustomerPortalContent() {
   const { user, logout } = useAuth();
   const router = useRouter();
-  const [activeSection, setActiveSection] = useState('favorites');
+  const activeSection: string = 'favorites';
 
   // ── Data state ──
   const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
@@ -215,6 +215,20 @@ function CustomerPortalContent() {
     } catch {
       // Silently fail
     }
+  };
+
+  const setActiveSection = (section: string) => {
+    if (section === 'appointments') {
+      router.push(ROUTES.APPOINTMENTS);
+      return;
+    }
+
+    if (section === 'account') {
+      router.push(ROUTES.ACCOUNT);
+      return;
+    }
+
+    router.push(ROUTES.FAVORITES);
   };
 
   const handleLogout = () => {

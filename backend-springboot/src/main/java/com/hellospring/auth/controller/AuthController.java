@@ -5,6 +5,7 @@ import com.hellospring.auth.dto.CurrentUserResponse;
 import com.hellospring.auth.dto.LoginRequest;
 import com.hellospring.auth.dto.RefreshTokenRequest;
 import com.hellospring.auth.dto.RegisterRequest;
+import com.hellospring.auth.dto.UpdateCurrentUserRequest;
 import com.hellospring.auth.service.AuthService;
 import com.hellospring.common.response.ApiResponse;
 import jakarta.validation.Valid;
@@ -12,6 +13,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,5 +46,11 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<ApiResponse<CurrentUserResponse>> getCurrentUser() {
         return ResponseEntity.ok(ApiResponse.success("Current user retrieved successfully", authService.getCurrentUser()));
+    }
+
+    @PatchMapping("/me")
+    public ResponseEntity<ApiResponse<CurrentUserResponse>> updateCurrentUser(
+            @Valid @RequestBody UpdateCurrentUserRequest request) {
+        return ResponseEntity.ok(ApiResponse.success("Account details updated successfully", authService.updateCurrentUser(request)));
     }
 }

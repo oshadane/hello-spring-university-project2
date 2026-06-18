@@ -12,6 +12,8 @@ public record CurrentUserResponse(
         Role role,
         Boolean isActive,
         LocalDateTime emailVerifiedAt,
-        LocalDateTime lastLoginAt
+        LocalDateTime lastLoginAt,
+        LocalDateTime createdAt,
+        LocalDateTime updatedAt
 ) {
 }
