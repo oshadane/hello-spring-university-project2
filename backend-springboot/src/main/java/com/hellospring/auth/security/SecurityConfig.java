@@ -42,6 +42,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/auth/register", "/api/auth/login", "/api/auth/refresh-token").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/chatbot/messages").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/image-search").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/products/**", "/api/categories", "/api/shop/status")
                         .permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/admin/products", "/api/admin/categories")
@@ -57,8 +58,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/admin/appointment-slots").hasRole("OWNER")
                         .requestMatchers("/api/admin/notifications/**").hasRole("OWNER")
                         .requestMatchers("/api/admin/chatbot/**").hasRole("OWNER")
+                        .requestMatchers("/api/admin/image-search/**").hasRole("OWNER")
                         .requestMatchers(HttpMethod.PUT, "/api/admin/shop/status").hasRole("OWNER")
                         .requestMatchers(HttpMethod.GET, "/api/chatbot/conversations/**").hasRole("CUSTOMER")
+                        .requestMatchers("/api/image-search/my/logs").hasRole("CUSTOMER")
                         .requestMatchers("/api/admin/**").hasAnyRole("OWNER", "STOCK_MANAGER")
                         .requestMatchers("/api/me").authenticated()
                         .anyRequest().authenticated())
