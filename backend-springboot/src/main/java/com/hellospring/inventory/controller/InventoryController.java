@@ -5,6 +5,8 @@ import com.hellospring.inventory.dto.AdjustStockRequest;
 import com.hellospring.inventory.dto.MarkDamagedRequest;
 import com.hellospring.inventory.dto.StockInRequest;
 import com.hellospring.inventory.dto.StockMovementResponse;
+import com.hellospring.inventory.dto.UpdateVariantQuantitiesRequest;
+import com.hellospring.inventory.dto.VariantQuantitiesResponse;
 import com.hellospring.inventory.entity.StockMovementType;
 import com.hellospring.inventory.service.InventoryService;
 import jakarta.validation.Valid;
@@ -51,6 +53,14 @@ public class InventoryController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body(ApiResponse.success("Stock adjusted successfully", inventoryService.adjustStock(request)));
+    }
+
+    @PostMapping("/variant-quantities")
+    public ResponseEntity<ApiResponse<VariantQuantitiesResponse>> updateVariantQuantities(
+            @Valid @RequestBody UpdateVariantQuantitiesRequest request) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Variant quantities updated successfully",
+                inventoryService.updateVariantQuantities(request)));
     }
 
     @GetMapping("/movements")

@@ -227,6 +227,31 @@ OWNER, STOCK_MANAGER
 POST /api/admin/products
 ```
 
+## Get Admin Products
+
+Allowed roles:
+
+```text
+OWNER, STOCK_MANAGER
+```
+
+```http
+GET /api/admin/products
+```
+
+Query parameters:
+
+```text
+categoryId
+status
+keyword
+page
+size
+sort
+```
+
+Use this endpoint for admin product management, including deactivated products.
+
 Request:
 
 ```json
@@ -258,6 +283,16 @@ PUT /api/admin/products/{productId}
 ```http
 DELETE /api/admin/products/{productId}
 ```
+
+Soft-deletes the product by setting product status to `DEACTIVATED`, product `isActive` to false, and variant `isActive` to false.
+
+## Reactivate Product
+
+```http
+POST /api/admin/products/{productId}/reactivate
+```
+
+Reactivates a soft-deleted product by setting product status to `ACTIVE`, product `isActive` to true, and variant `isActive` to true.
 
 ---
 
@@ -316,6 +351,27 @@ Request:
   "reason": "Manual correction after stock count"
 }
 ```
+
+## Update Variant Quantities
+
+```http
+POST /api/inventory/variant-quantities
+```
+
+Request:
+
+```json
+{
+  "variantId": "uuid",
+  "availableQuantity": 8,
+  "damagedQuantity": 1,
+  "reservedQuantity": 0,
+  "lowStockThreshold": 2,
+  "reason": "Manual correction after stock count"
+}
+```
+
+Use this for post-creation variant-level quantity corrections. Product update APIs must not mutate these inventory quantity columns.
 
 ## Get Stock Movements
 

@@ -7,6 +7,8 @@ import com.hellospring.inventory.dto.AdjustStockRequest;
 import com.hellospring.inventory.dto.MarkDamagedRequest;
 import com.hellospring.inventory.dto.StockInRequest;
 import com.hellospring.inventory.dto.StockMovementResponse;
+import com.hellospring.inventory.dto.UpdateVariantQuantitiesRequest;
+import com.hellospring.inventory.dto.VariantQuantitiesResponse;
 import com.hellospring.inventory.entity.StockMovement;
 import com.hellospring.inventory.entity.StockMovementType;
 import com.hellospring.inventory.mapper.InventoryMapper;
@@ -69,6 +71,47 @@ public class InventoryService {
         variant.setAvailableQuantity(newQuantity);
 
         return saveMovement(variant, StockMovementType.ADJUSTMENT, difference, request.reason());
+    }
+
+    @Transactional
+    public VariantQuantitiesResponse updateVariantQuantities(@Valid UpdateVariantQuantitiesRequest request) {
+        ProductVariant variant = findVariantForUpdate(request.variantId());
+
+        int availableDifference = Math.abs(variant.getAvailableQuantity() - request.availableQuantity());
+        int damagedDifference = Math.abs(variant.getDamagedQuantity() - request.damagedQuantity());
+        int reservedDifference = Math.abs(variant.getReservedQuantity() - request.reservedQuantity());
+        boolean thresholdChanged = !variant.getLowStockThreshold().equals(request.lowStockThreshold());
+        int stockDifference = availableDifference + damagedDifference + reservedDifference;
+
+        if (stockDifference == 0 && !thresholdChanged) {
+            throw new BadRequestException("No quantity change detected");
+        }
+
+        variant.setAvailableQuantity(request.availableQuantity());
+        variant.setDamagedQuantity(request.damagedQuantity());
+        variant.setReservedQuantity(request.reservedQuantity());
+        variant.setLowStockThreshold(request.lowStockThreshold());
+
+        productVariantRepository.save(variant);
+
+        if (stockDifference > 0) {
+            StockMovement movement = StockMovement.builder()
+                    .variant(variant)
+                    .movementType(StockMovementType.ADJUSTMENT)
+                    .quantity(stockDifference)
+                    .reason(request.reason())
+                    .performedBy(getCurrentUserId())
+                    .build();
+            stockMovementRepository.saveAndFlush(movement);
+        }
+
+        return new VariantQuantitiesResponse(
+                variant.getId(),
+                variant.getSku(),
+                variant.getAvailableQuantity(),
+                variant.getDamagedQuantity(),
+                variant.getReservedQuantity(),
+                variant.getLowStockThreshold());
     }
 
     @Transactional(readOnly = true)
