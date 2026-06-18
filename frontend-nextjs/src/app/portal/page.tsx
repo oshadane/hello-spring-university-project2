@@ -24,6 +24,7 @@ import { favoriteService } from '@/services/favoriteService';
 import { appointmentService } from '@/services/appointmentService';
 import { FavoriteItem } from '@/types/favorite';
 import { Appointment } from '@/types/appointment';
+import { PaginatedResponse } from '@/types/api';
 import { ROUTES } from '@/constants/routes';
 
 // ────────────────────────────────────────────────────────
@@ -102,6 +103,12 @@ function formatTime(timeStr: string): string {
   return `${h12}:${minutes} ${ampm}`;
 }
 
+function normalizeAppointments(
+  data: PaginatedResponse<Appointment> | Appointment[]
+): Appointment[] {
+  return Array.isArray(data) ? data : data.content;
+}
+
 // ────────────────────────────────────────────────────────
 // Main Page Component
 // ────────────────────────────────────────────────────────
@@ -162,7 +169,7 @@ function CustomerPortalContent() {
       try {
         const res = await appointmentService.getMyAppointments(0, 20);
         if (res.success && res.data) {
-          setAppointments(res.data.content || []);
+          setAppointments(normalizeAppointments(res.data));
         }
       } catch {
         setAppointmentsError('Unable to load appointments right now.');
@@ -320,6 +327,13 @@ function CustomerPortalContent() {
                   <h2 className="text-xl font-bold text-base-content tracking-tight">
                     In-Store Appointments
                   </h2>
+                  <Link
+                    href={ROUTES.APPOINTMENTS}
+                    className="text-[13px] font-semibold text-base-content/50 hover:text-[var(--spring-olive)] transition-colors flex items-center gap-1"
+                  >
+                    View All
+                    <ChevronRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
 
                 {appointmentsLoading ? (
@@ -378,13 +392,14 @@ function CustomerPortalContent() {
 
                     {/* Book new appointment CTA */}
                     <div className="pt-2">
-                      <button
+                      <Link
+                        href={ROUTES.APPOINTMENT_BOOK}
                         className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--spring-olive)] hover:bg-[var(--spring-green-dark)] text-white text-[12px] font-bold uppercase tracking-[0.1em] rounded-lg transition-colors shadow-sm"
                       >
                         <Calendar className="h-3.5 w-3.5" />
                         Book New Appointment
                         <ChevronRight className="h-3.5 w-3.5" />
-                      </button>
+                      </Link>
                     </div>
                   </div>
                 )}
@@ -604,12 +619,13 @@ function AppointmentsEmptyState() {
       <p className="text-sm text-base-content/45 max-w-xs mb-5">
         Book a personalized in-store styling session and try on your favorite pieces with an expert stylist.
       </p>
-      <button
+      <Link
+        href={ROUTES.APPOINTMENT_BOOK}
         className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--spring-olive)] hover:bg-[var(--spring-green-dark)] text-white text-[12px] font-bold uppercase tracking-[0.1em] rounded-lg transition-colors"
       >
         <Sparkles className="h-3.5 w-3.5" />
         Book Your First Visit
-      </button>
+      </Link>
     </div>
   );
 }
