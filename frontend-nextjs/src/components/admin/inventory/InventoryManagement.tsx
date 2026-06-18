@@ -61,7 +61,6 @@ export const InventoryManagement: React.FC = () => {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchProducts();
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     void fetchMovements();
   }, [fetchProducts, fetchMovements]);
 
@@ -166,51 +165,59 @@ export const InventoryManagement: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-end">
+    <div className="mx-auto max-w-7xl space-y-7">
+      {/* Header */}
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-[#20251f]">Inventory Management</h1>
-          <p className="text-sm text-[#6e7569] mt-1">Manage stock quantities and view movement history</p>
+          <h1 className="text-3xl font-bold tracking-normal text-[#20251f] md:text-4xl">Inventory Management</h1>
+          <p className="mt-2 text-sm font-medium text-[#6b7367]">Manage stock quantities and view movement history</p>
         </div>
       </div>
 
+      {/* Error */}
       {error && (
-        <div className="alert alert-error">
-          <span>{error}</span>
+        <div className="flex items-start gap-2.5 rounded-xl border border-[#fecaca] bg-[#fef2f2] px-5 py-3.5 shadow-sm">
+          <span className="mt-0.5 text-[#dc2626]">⚠</span>
+          <p className="text-sm font-medium text-[#991b1b]">{error}</p>
         </div>
       )}
 
+      {/* Stats */}
       <InventoryStatsCards {...stats} />
 
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        <div className="xl:col-span-2 space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4 items-center justify-between bg-white p-4 rounded-xl shadow-sm border border-[#deded5]">
-            <div className="relative w-full sm:max-w-md">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#8e9687]" />
-              <input
-                type="text"
-                placeholder="Search by product, SKU, size, or color..."
-                className="input input-sm input-bordered w-full pl-9 focus:outline-none focus:ring-2 focus:ring-[var(--spring-green)] bg-white"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-              />
-            </div>
-            <div className="w-full sm:w-auto">
-              <select
-                className="select select-sm select-bordered w-full sm:w-48 bg-white focus:outline-none focus:ring-2 focus:ring-[var(--spring-green)]"
-                value={stockStatusFilter}
-                onChange={(e) => setStockStatusFilter(e.target.value)}
-              >
-                <option value="ALL">All Stock Status</option>
-                <option value="IN_STOCK">In Stock</option>
-                <option value="LOW_STOCK">Low Stock</option>
-                <option value="OUT_OF_STOCK">Out of Stock</option>
-              </select>
-            </div>
-          </div>
+      {/* Search & Filter */}
+      <section className="rounded-xl border border-[#d9ddd1] bg-white shadow-sm">
+        <div className="flex flex-col gap-3 border-b border-[#edf0e8] p-4 lg:flex-row lg:items-center lg:justify-between">
+          <label className="relative flex-1 lg:max-w-md">
+            <span className="sr-only">Search variants</span>
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8e9687]" />
+            <input
+              type="search"
+              placeholder="Search by product, SKU, size, or color…"
+              className="h-11 w-full rounded-lg border border-[#e1e4dc] bg-[#f6f7f3] pl-11 pr-4 text-sm font-medium text-[#30352e] outline-none transition focus:border-[var(--spring-green)] focus:bg-white focus:ring-4 focus:ring-[var(--spring-green)]/15"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </label>
+          <label className="relative w-full sm:w-56">
+            <span className="sr-only">Filter by stock status</span>
+            <select
+              className="h-11 w-full appearance-none rounded-lg border border-[#e1e4dc] bg-[#f6f7f3] pl-4 pr-9 text-sm font-bold text-[#596052] outline-none transition focus:border-[var(--spring-green)] focus:bg-white focus:ring-4 focus:ring-[var(--spring-green)]/15"
+              value={stockStatusFilter}
+              onChange={(e) => setStockStatusFilter(e.target.value)}
+            >
+              <option value="ALL">All Stock Status</option>
+              <option value="IN_STOCK">In Stock</option>
+              <option value="LOW_STOCK">Low Stock</option>
+              <option value="OUT_OF_STOCK">Out of Stock</option>
+            </select>
+          </label>
+        </div>
 
+        {/* Stock Table */}
+        <div className="p-4">
           {isLoadingProducts ? (
-            <div className="bg-white p-8 rounded-xl shadow-sm border border-[#deded5] flex justify-center">
+            <div className="flex items-center justify-center py-16">
               <span className="loading loading-spinner loading-lg text-[var(--spring-olive)]"></span>
             </div>
           ) : (
@@ -222,13 +229,20 @@ export const InventoryManagement: React.FC = () => {
             />
           )}
         </div>
+      </section>
 
-        <div className="xl:col-span-1 space-y-4">
+      {/* Recent Movements — full width below stock table */}
+      <section className="rounded-xl border border-[#d9ddd1] bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-[#edf0e8] px-5 py-4">
           <h2 className="text-lg font-bold text-[#20251f]">Recent Movements</h2>
+          <span className="text-xs font-medium text-[#9ca194]">Latest {movements.length} entries</span>
+        </div>
+        <div className="p-5">
           <StockMovementTable movements={movements} isLoading={isLoadingMovements} />
         </div>
-      </div>
+      </section>
 
+      {/* Stock Action Modal */}
       <StockActionModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

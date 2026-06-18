@@ -77,6 +77,10 @@ public class InventoryService {
     public VariantQuantitiesResponse updateVariantQuantities(@Valid UpdateVariantQuantitiesRequest request) {
         ProductVariant variant = findVariantForUpdate(request.variantId());
 
+        if (!variant.getDamagedQuantity().equals(request.damagedQuantity())) {
+            throw new BadRequestException("Damaged quantity cannot be adjusted directly. Use the inventory mark-damaged endpoint instead.");
+        }
+
         int availableDifference = Math.abs(variant.getAvailableQuantity() - request.availableQuantity());
         int damagedDifference = Math.abs(variant.getDamagedQuantity() - request.damagedQuantity());
         int reservedDifference = Math.abs(variant.getReservedQuantity() - request.reservedQuantity());

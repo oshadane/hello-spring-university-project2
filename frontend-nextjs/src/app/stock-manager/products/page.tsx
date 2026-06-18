@@ -1272,13 +1272,10 @@ function VariantPanel({
                               </FormField>
                               <FormField label="Damaged">
                                 <input
-                                  required
-                                  min="0"
-                                  step="1"
+                                  disabled
                                   type="number"
                                   value={quantityForm.damagedQuantity}
-                                  onChange={(event) => onQuantityFormChange({ ...quantityForm, damagedQuantity: event.target.value })}
-                                  className="admin-input bg-white"
+                                  className="admin-input bg-[#f6f7f3] text-[#7b8275] cursor-not-allowed border-[#dfe3d8]"
                                 />
                               </FormField>
                               <FormField label="Reserved">
