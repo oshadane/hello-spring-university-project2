@@ -3,13 +3,14 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Search, Heart, ShoppingBag, Menu, X, LogOut, LayoutDashboard, Package, User } from 'lucide-react';
+import { Search, Heart, ShoppingBag, Menu, X, LogOut, LayoutDashboard, Package, User, Camera } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/useAuth';
 
 // Public links visible to everyone
 const PUBLIC_LINKS = [
   { label: 'Shop', href: ROUTES.PRODUCTS },
+  { label: 'Visual Search', href: ROUTES.IMAGE_SEARCH },
   { label: 'Assistant', href: ROUTES.ASSISTANT },
   { label: 'New Arrivals', href: '#' },
   { label: 'Trending', href: '#' },
@@ -260,6 +261,13 @@ export const Navbar = () => {
                 >
                   <Heart className="h-[18px] w-[18px]" strokeWidth={1.5} />
                 </Link>
+                <Link
+                  href={ROUTES.IMAGE_SEARCH}
+                  className="text-base-content/50 hover:text-base-content transition-colors"
+                  aria-label="Visual search"
+                >
+                  <Camera className="h-[18px] w-[18px]" strokeWidth={1.5} />
+                </Link>
                 <button
                   className="text-base-content/50 hover:text-base-content transition-colors relative"
                   aria-label="Shopping bag"
@@ -382,6 +390,14 @@ export const Navbar = () => {
                   aria-label="Favorites"
                 >
                   <Heart className="h-5 w-5" strokeWidth={1.5} />
+                </Link>
+                <Link
+                  href={ROUTES.IMAGE_SEARCH}
+                  onClick={() => setMobileOpen(false)}
+                  className="text-base-content/60 hover:text-base-content transition-colors"
+                  aria-label="Visual search"
+                >
+                  <Camera className="h-5 w-5" strokeWidth={1.5} />
                 </Link>
                 <button
                   className="text-base-content/60 hover:text-base-content transition-colors relative"
