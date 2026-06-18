@@ -3,20 +3,156 @@
 
 :root {
   --background: #ffffff;
-  --foreground: #171717;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --foreground: #1a1a1a;
+  --spring-green: #98ab86;
+  --spring-green-dark: #7d9168;
+  --spring-olive: #4c5c44;
 }
 
 body {
   color: var(--foreground);
   background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* ── Auth page custom styles ── */
+
+.auth-floating-container {
+  position: relative;
+  margin-top: 0.5rem;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  font-size: 0.9375rem;
+  color: #1a1a1a;
+  background: #ffffff;
+  border: 1.5px solid #e2e5df;
+  border-radius: 0.5rem;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Hide placeholder when not focused so the label can act as placeholder */
+.auth-input:placeholder-shown:not(:focus)::placeholder {
+  color: transparent;
+}
+
+.auth-input::placeholder {
+  color: #c8ccc4;
+  font-weight: 400;
+  transition: color 0.2s ease;
+}
+
+.auth-input:focus {
+  border-color: var(--spring-green);
+  box-shadow: 0 0 0 3px rgba(152, 171, 134, 0.15);
+}
+
+.auth-floating-label {
+  position: absolute;
+  left: 0.75rem;
+  top: -0.5rem;
+  padding: 0 0.25rem;
+  background-color: #ffffff;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #6b7265;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  pointer-events: none;
+}
+
+/* When placeholder is shown (field is empty) and not focused, label rests inside */
+.auth-input:placeholder-shown:not(:focus) ~ .auth-floating-label {
+  top: 0.95rem;
+  font-size: 0.9375rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  color: #a3a8a0;
+}
+
+/* When focused, label turns green */
+.auth-input:focus ~ .auth-floating-label {
+  color: var(--spring-green-dark);
+}
+
+.auth-btn-primary {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: var(--spring-green);
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.1s ease, box-shadow 0.2s ease;
+}
+
+.auth-btn-primary:hover {
+  background: var(--spring-green-dark);
+  box-shadow: 0 4px 12px rgba(152, 171, 134, 0.35);
+}
+
+.auth-btn-primary:active {
+  transform: scale(0.985);
+}
+
+.auth-btn-primary:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.auth-btn-social {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #3d3d3d;
+  background: #ffffff;
+  border: 1.5px solid #e2e5df;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.15s ease, box-shadow 0.2s ease;
+}
+
+.auth-btn-social:hover {
+  border-color: #c8ccc4;
+  background: #f8faf7;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #e2e5df;
+}
+
+.auth-divider span {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: #a3a8a0;
+  text-transform: uppercase;
 }
