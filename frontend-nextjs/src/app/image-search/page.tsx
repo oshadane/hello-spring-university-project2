@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Camera, ImageIcon, Lock, Sparkles, Zap } from 'lucide-react';
+import { Camera, ImageIcon, Lock, Zap } from 'lucide-react';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { ImageAnalysisCard } from '@/components/image-search/ImageAnalysisCard';

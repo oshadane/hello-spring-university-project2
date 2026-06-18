@@ -10,7 +10,19 @@ export type StockMovementType =
 export interface AdjustStockRequest {
   variantId: string;
   newAvailableQuantity: number;
-  reason: string;
+  reason?: string;
+}
+
+export interface StockInRequest {
+  variantId: string;
+  quantity: number;
+  reason?: string;
+}
+
+export interface MarkDamagedRequest {
+  variantId: string;
+  quantity: number;
+  reason?: string;
 }
 
 export interface UpdateVariantQuantitiesRequest {
@@ -34,10 +46,24 @@ export interface VariantQuantities {
 export interface StockMovement {
   id: string;
   variantId: string;
-  sku: string;
+  sku?: string;
+  productName?: string;
   movementType: StockMovementType;
   quantity: number;
   reason?: string | null;
   performedBy?: string | null;
   createdAt: string;
+}
+
+export interface VariantStockRow {
+  productId: string;
+  productName: string;
+  variantId: string;
+  sku: string;
+  size?: string;
+  color?: string;
+  price?: number;
+  availableQuantity: number;
+  damagedQuantity?: number;
+  active?: boolean;
 }

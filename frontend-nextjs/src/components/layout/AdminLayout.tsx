@@ -14,6 +14,7 @@ import {
   Settings,
   Shield,
   Users,
+  Truck,
 } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 import { useAuthContext } from '@/context/AuthContext';
@@ -25,6 +26,7 @@ interface AdminLayoutProps {
 const navItems = [
   { label: 'Dashboard Overview', href: ROUTES.ADMIN_DASHBOARD, icon: LayoutDashboard },
   { label: 'Products', href: ROUTES.STOCK_PRODUCTS, icon: Package },
+  { label: 'Inventory', href: ROUTES.ADMIN_INVENTORY, icon: Truck },
   { label: 'QR Codes', icon: QrCode },
   { label: 'Appointments', icon: Calendar },
   { label: 'Customers', icon: Users },
