@@ -18,7 +18,7 @@ export const StockManagerLayout: React.FC<StockManagerLayoutProps> = ({ children
         </div>
         <nav className="flex-grow p-4 space-y-2">
           <Link href={ROUTES.STOCK_PRODUCTS} className="btn btn-ghost w-full justify-start">Products</Link>
-          <button className="btn btn-ghost w-full justify-start">Inventory</button>
+          <Link href={ROUTES.STOCK_INVENTORY} className="btn btn-ghost w-full justify-start">Inventory</Link>
           <button className="btn btn-ghost w-full justify-start">QR Codes</button>
         </nav>
         <div className="p-4 border-t border-base-200">

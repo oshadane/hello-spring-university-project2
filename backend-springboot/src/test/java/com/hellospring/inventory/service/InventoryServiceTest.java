@@ -151,14 +151,14 @@ class InventoryServiceTest {
         when(productVariantRepository.findByIdForUpdate(variantId)).thenReturn(Optional.of(variant));
 
         VariantQuantitiesResponse response = inventoryService.updateVariantQuantities(
-                new UpdateVariantQuantitiesRequest(variantId, 10, 4, 1, 5, "Full stock count"));
+                new UpdateVariantQuantitiesRequest(variantId, 10, 1, 1, 5, "Full stock count"));
 
         assertThat(response.availableQuantity()).isEqualTo(10);
-        assertThat(response.damagedQuantity()).isEqualTo(4);
+        assertThat(response.damagedQuantity()).isEqualTo(1);
         assertThat(response.reservedQuantity()).isEqualTo(1);
         assertThat(response.lowStockThreshold()).isEqualTo(5);
         assertThat(variant.getAvailableQuantity()).isEqualTo(10);
-        assertThat(variant.getDamagedQuantity()).isEqualTo(4);
+        assertThat(variant.getDamagedQuantity()).isEqualTo(1);
         assertThat(variant.getReservedQuantity()).isEqualTo(1);
         assertThat(variant.getLowStockThreshold()).isEqualTo(5);
 
@@ -166,9 +166,25 @@ class InventoryServiceTest {
         verify(stockMovementRepository).saveAndFlush(movementCaptor.capture());
         StockMovement movement = movementCaptor.getValue();
         assertThat(movement.getMovementType()).isEqualTo(StockMovementType.ADJUSTMENT);
-        assertThat(movement.getQuantity()).isEqualTo(6);
+        assertThat(movement.getQuantity()).isEqualTo(3);
         assertThat(movement.getReason()).isEqualTo("Full stock count");
         assertThat(movement.getPerformedBy()).isEqualTo(userId);
+    }
+
+    @Test
+    void updateVariantQuantitiesRejectsDamagedQuantityChange() {
+        UUID variantId = UUID.randomUUID();
+        ProductVariant variant = variant(variantId, 8, 1);
+        variant.setReservedQuantity(2);
+        variant.setLowStockThreshold(3);
+        when(productVariantRepository.findByIdForUpdate(variantId)).thenReturn(Optional.of(variant));
+
+        assertThatThrownBy(() -> inventoryService.updateVariantQuantities(
+                new UpdateVariantQuantitiesRequest(variantId, 10, 4, 1, 5, "Changing damaged stock")))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("Damaged quantity cannot be adjusted directly. Use the inventory mark-damaged endpoint instead.");
+
+        verify(stockMovementRepository, never()).saveAndFlush(any(StockMovement.class));
     }
 
     @Test
