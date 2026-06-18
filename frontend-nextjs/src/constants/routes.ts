@@ -4,7 +4,7 @@ export const ROUTES = {
   REGISTER: '/register',
   PRODUCTS: '/products',
   CUSTOMER_PORTAL: '/portal',
-  FAVORITES: '/portal',
+  FAVORITES: '/favorites',
   APPOINTMENTS: '/portal',
   ADMIN_DASHBOARD: '/admin/dashboard',
   STOCK_PRODUCTS: '/stock-manager/products',

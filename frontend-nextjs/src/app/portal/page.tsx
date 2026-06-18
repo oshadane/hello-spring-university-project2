@@ -130,6 +130,7 @@ function CustomerPortalContent() {
   const [appointmentsLoading, setAppointmentsLoading] = useState(true);
   const [favoritesError, setFavoritesError] = useState<string | null>(null);
   const [appointmentsError, setAppointmentsError] = useState<string | null>(null);
+  const [removingFavoriteIds, setRemovingFavoriteIds] = useState<Set<string>>(new Set());
 
   // ── Fetch favorites ──
   useEffect(() => {
@@ -137,12 +138,15 @@ function CustomerPortalContent() {
       setFavoritesLoading(true);
       setFavoritesError(null);
       try {
-        const res = await favoriteService.getMyFavorites(0, 20);
-        if (res.success && res.data) {
-          setFavorites(res.data.content || []);
+        const res = await favoriteService.getFavorites(0, 20);
+        if (res.success) {
+          setFavorites(res.data);
+        } else {
+          setFavoritesError(res.message || 'Unable to load favorites right now.');
         }
-      } catch {
-        setFavoritesError('Unable to load favorites right now.');
+      } catch (error) {
+        const message = error instanceof Error ? error.message : 'Unable to load favorites right now.';
+        setFavoritesError(message);
       } finally {
         setFavoritesLoading(false);
       }
@@ -171,10 +175,23 @@ function CustomerPortalContent() {
 
   // ── Remove favorite ──
   const handleRemoveFavorite = async (variantId: string) => {
+    if (removingFavoriteIds.has(variantId)) return;
+
+    setRemovingFavoriteIds((prev) => new Set(prev).add(variantId));
+    setFavoritesError(null);
+
     try {
       await favoriteService.removeFavorite(variantId);
       setFavorites((prev) => prev.filter((f) => f.variantId !== variantId));
-    } catch {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'Unable to remove favorite right now.';
+      setFavoritesError(message);
+    } finally {
+      setRemovingFavoriteIds((prev) => {
+        const next = new Set(prev);
+        next.delete(variantId);
+        return next;
+      });
       // Silently fail — could add toast later
     }
   };
@@ -288,6 +305,7 @@ function CustomerPortalContent() {
                         key={fav.id}
                         item={fav}
                         onRemove={() => handleRemoveFavorite(fav.variantId)}
+                        isRemoving={removingFavoriteIds.has(fav.variantId)}
                       />
                     ))}
                   </div>
@@ -400,26 +418,48 @@ function CustomerPortalContent() {
 // Sub-components
 // ────────────────────────────────────────────────────────
 
-function FavoriteCard({ item, onRemove }: { item: FavoriteItem; onRemove: () => void }) {
+function FavoriteCard({
+  item,
+  onRemove,
+  isRemoving,
+}: {
+  item: FavoriteItem;
+  onRemove: () => void;
+  isRemoving?: boolean;
+}) {
+  const productHref = item.sku
+    ? `/products/sku/${item.sku}`
+    : item.productId
+      ? `${ROUTES.PRODUCTS}/${item.productId}`
+      : ROUTES.PRODUCTS;
+  const productName = item.productName || 'Saved item';
+  const stockQuantity = item.availableQuantity ?? (item.inStock === false ? 0 : 1);
+  const price = item.price ?? 0;
+
   return (
     <div className="group relative bg-white rounded-2xl border border-base-200/70 overflow-hidden shadow-sm hover:shadow-md transition-all duration-200">
       {/* Remove button */}
       <button
         onClick={onRemove}
-        className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm border border-base-200/60 flex items-center justify-center text-base-content/40 hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-all opacity-0 group-hover:opacity-100"
+        disabled={isRemoving}
+        className="absolute top-3 right-3 z-10 w-7 h-7 rounded-full bg-white/90 backdrop-blur-sm border border-base-200/60 flex items-center justify-center text-base-content/40 hover:text-red-500 hover:border-red-200 hover:bg-red-50 transition-all opacity-0 group-hover:opacity-100 disabled:opacity-70 disabled:cursor-not-allowed"
         aria-label="Remove from favorites"
       >
-        <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+        {isRemoving ? (
+          <span className="loading loading-spinner loading-xs" aria-hidden="true" />
+        ) : (
+          <X className="h-3.5 w-3.5" strokeWidth={2.5} />
+        )}
       </button>
 
       {/* Image */}
-      <Link href={`/products/sku/${item.sku}`} className="block">
+      <Link href={productHref} className="block">
         <div className="relative aspect-[4/5] bg-base-200/30 overflow-hidden">
           {item.imageUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={item.imageUrl}
-              alt={item.productName}
+              alt={productName}
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
           ) : (
@@ -429,7 +469,7 @@ function FavoriteCard({ item, onRemove }: { item: FavoriteItem; onRemove: () => 
           )}
           {/* Stock badge overlay */}
           <div className="absolute bottom-3 left-3">
-            <StockBadge quantity={item.availableQuantity} />
+            <StockBadge quantity={stockQuantity} />
           </div>
         </div>
       </Link>
@@ -440,10 +480,10 @@ function FavoriteCard({ item, onRemove }: { item: FavoriteItem; onRemove: () => 
           Hello Spring
         </p>
         <Link
-          href={`/products/sku/${item.sku}`}
+          href={productHref}
           className="text-sm font-semibold text-base-content hover:text-[var(--spring-olive)] transition-colors line-clamp-1"
         >
-          {item.productName}
+          {productName}
         </Link>
         {(item.size || item.color) && (
           <p className="text-xs text-base-content/45 mt-0.5">
@@ -451,7 +491,7 @@ function FavoriteCard({ item, onRemove }: { item: FavoriteItem; onRemove: () => 
           </p>
         )}
         <p className="text-sm font-bold text-base-content mt-2">
-          ${item.price.toFixed(2)}
+          ${price.toFixed(2)}
         </p>
       </div>
     </div>
