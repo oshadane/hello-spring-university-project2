@@ -112,6 +112,71 @@ POST /api/auth/refresh-token
 GET /api/me
 ```
 
+Response:
+
+```json
+{
+  "success": true,
+  "message": "Current user retrieved successfully",
+  "data": {
+    "id": "uuid",
+    "fullName": "Banuka Dilshan",
+    "email": "banuka@example.com",
+    "phone": "0771234567",
+    "role": "CUSTOMER",
+    "isActive": true,
+    "emailVerifiedAt": null,
+    "lastLoginAt": "2026-06-18T10:30:00",
+    "createdAt": "2026-06-01T09:00:00",
+    "updatedAt": "2026-06-18T10:30:00"
+  }
+}
+```
+
+## Update Current User
+
+```http
+PATCH /api/me
+```
+
+Customer-safe profile update. The backend reads the user from the Bearer token. Do not send `customerId`, role, password, token, or account status fields.
+
+Role:
+
+```text
+CUSTOMER
+```
+
+Request:
+
+```json
+{
+  "fullName": "Banuka Dilshan",
+  "phone": "0771234567"
+}
+```
+
+Response:
+
+```json
+{
+  "success": true,
+  "message": "Account details updated successfully",
+  "data": {
+    "id": "uuid",
+    "fullName": "Banuka Dilshan",
+    "email": "banuka@example.com",
+    "phone": "0771234567",
+    "role": "CUSTOMER",
+    "isActive": true,
+    "emailVerifiedAt": null,
+    "lastLoginAt": "2026-06-18T10:30:00",
+    "createdAt": "2026-06-01T09:00:00",
+    "updatedAt": "2026-06-18T10:45:00"
+  }
+}
+```
+
 ---
 
 # 2. Product APIs
@@ -571,4 +636,3 @@ Request:
 ```http
 GET /api/admin/dashboard/summary
 ```
-

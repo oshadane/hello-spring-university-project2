@@ -105,9 +105,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const token = getAccessToken();
       if (!token) {
         setUser(null);
-      } else if (!user) {
+      } else {
         // Token appeared (e.g. login in another tab) — re-fetch
-        fetchUser();
+        void fetchUser();
       }
     };
 

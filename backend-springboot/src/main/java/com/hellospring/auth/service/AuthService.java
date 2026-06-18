@@ -5,6 +5,7 @@ import com.hellospring.auth.dto.CurrentUserResponse;
 import com.hellospring.auth.dto.LoginRequest;
 import com.hellospring.auth.dto.RefreshTokenRequest;
 import com.hellospring.auth.dto.RegisterRequest;
+import com.hellospring.auth.dto.UpdateCurrentUserRequest;
 import com.hellospring.auth.entity.RefreshToken;
 import com.hellospring.auth.repository.RefreshTokenRepository;
 import com.hellospring.common.exception.ConflictException;
@@ -102,23 +103,17 @@ public class AuthService {
 
     @Transactional(readOnly = true)
     public CurrentUserResponse getCurrentUser() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        if (authentication == null || !(authentication.getPrincipal() instanceof UserDetails userDetails)) {
-            throw new UnauthorizedException("Authentication required");
-        }
+        return toCurrentUserResponse(getAuthenticatedActiveUser());
+    }
 
-        User user = userRepository.findByEmailAndIsActiveTrue(normalizeEmail(userDetails.getUsername()))
-                .orElseThrow(() -> new UnauthorizedException("Authenticated user is no longer active"));
+    @Transactional
+    public CurrentUserResponse updateCurrentUser(UpdateCurrentUserRequest request) {
+        User user = getAuthenticatedActiveUser();
+        user.setFullName(request.fullName().trim());
+        user.setPhone(normalizeOptionalText(request.phone()));
+        user.setUpdatedAt(LocalDateTime.now());
 
-        return new CurrentUserResponse(
-                user.getId(),
-                user.getFullName(),
-                user.getEmail(),
-                user.getPhone(),
-                user.getRole(),
-                user.getIsActive(),
-                user.getEmailVerifiedAt(),
-                user.getLastLoginAt());
+        return toCurrentUserResponse(user);
     }
 
     private AuthResponse issueTokens(User user) {
@@ -164,5 +159,37 @@ public class AuthService {
 
     private String normalizeEmail(String email) {
         return email.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private User getAuthenticatedActiveUser() {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        if (authentication == null || !(authentication.getPrincipal() instanceof UserDetails userDetails)) {
+            throw new UnauthorizedException("Authentication required");
+        }
+
+        return userRepository.findByEmailAndIsActiveTrue(normalizeEmail(userDetails.getUsername()))
+                .orElseThrow(() -> new UnauthorizedException("Authenticated user is no longer active"));
+    }
+
+    private CurrentUserResponse toCurrentUserResponse(User user) {
+        return new CurrentUserResponse(
+                user.getId(),
+                user.getFullName(),
+                user.getEmail(),
+                user.getPhone(),
+                user.getRole(),
+                user.getIsActive(),
+                user.getEmailVerifiedAt(),
+                user.getLastLoginAt(),
+                user.getCreatedAt(),
+                user.getUpdatedAt());
+    }
+
+    private String normalizeOptionalText(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+
+        return value.trim();
     }
 }

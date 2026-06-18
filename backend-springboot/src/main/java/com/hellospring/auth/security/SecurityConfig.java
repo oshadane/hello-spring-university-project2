@@ -74,6 +74,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/chatbot/conversations/**").hasRole("CUSTOMER")
                         .requestMatchers("/api/image-search/my/logs").hasRole("CUSTOMER")
                         .requestMatchers("/api/admin/**").hasAnyRole("OWNER", "STOCK_MANAGER")
+                        .requestMatchers(HttpMethod.PATCH, "/api/me").hasRole("CUSTOMER")
                         .requestMatchers("/api/me").authenticated()
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider)
@@ -104,7 +105,7 @@ public class SecurityConfig {
             @Value("${app.cors.allowed-origins:http://localhost:3000,http://127.0.0.1:3000}") String allowedOrigins) {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(parseCommaSeparatedValues(allowedOrigins));
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setExposedHeaders(List.of("Authorization"));
         configuration.setMaxAge(3600L);
