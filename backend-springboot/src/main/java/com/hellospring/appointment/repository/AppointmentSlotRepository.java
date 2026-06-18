@@ -14,6 +14,15 @@ import org.springframework.data.repository.query.Param;
 
 public interface AppointmentSlotRepository extends JpaRepository<AppointmentSlot, UUID> {
 
+    @Query("""
+            select count(slot)
+            from AppointmentSlot slot
+            where slot.slotDate = :slotDate
+              and slot.isActive = true
+              and slot.bookedCount < slot.capacity
+            """)
+    long countAvailableSlotsByDate(@Param("slotDate") LocalDate slotDate);
+
     List<AppointmentSlot> findBySlotDateAndIsActiveTrueOrderByStartTimeAsc(LocalDate slotDate);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

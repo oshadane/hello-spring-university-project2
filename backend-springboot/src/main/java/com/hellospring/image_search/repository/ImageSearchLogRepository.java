@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ImageSearchLogRepository extends JpaRepository<ImageSearchLog, UUID> {
 
+    long countByStatus(ImageSearchStatus status);
+
     Page<ImageSearchLog> findByCustomerId(UUID customerId, Pageable pageable);
 
     Page<ImageSearchLog> findByGuestSessionId(String guestSessionId, Pageable pageable);

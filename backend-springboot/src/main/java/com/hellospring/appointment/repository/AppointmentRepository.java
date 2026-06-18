@@ -13,6 +13,14 @@ import org.springframework.data.jpa.repository.Lock;
 
 public interface AppointmentRepository extends JpaRepository<Appointment, UUID> {
 
+    long countByStatus(AppointmentStatus status);
+
+    long countByAppointmentDate(LocalDate appointmentDate);
+
+    long countByAppointmentDateGreaterThanEqualAndStatus(
+            LocalDate appointmentDate,
+            AppointmentStatus status);
+
     Page<Appointment> findByCustomerId(UUID customerId, Pageable pageable);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)

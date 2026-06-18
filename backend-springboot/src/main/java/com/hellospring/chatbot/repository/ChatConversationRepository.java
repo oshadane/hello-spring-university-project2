@@ -10,6 +10,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ChatConversationRepository extends JpaRepository<ChatConversation, UUID> {
 
+    long countByStatus(ChatConversationStatus status);
+
     Page<ChatConversation> findByCustomerId(UUID customerId, Pageable pageable);
 
     Optional<ChatConversation> findByIdAndCustomerId(UUID id, UUID customerId);

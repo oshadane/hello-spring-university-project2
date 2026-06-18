@@ -9,6 +9,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface ProductRepository extends JpaRepository<Product, UUID> {
 
+    long countByStatus(ProductStatus status);
+
+    long countByStatusAndIsActiveTrue(ProductStatus status);
+
     Page<Product> findByIsActiveTrue(Pageable pageable);
 
     Page<Product> findByStatusAndIsActiveTrue(ProductStatus status, Pageable pageable);
