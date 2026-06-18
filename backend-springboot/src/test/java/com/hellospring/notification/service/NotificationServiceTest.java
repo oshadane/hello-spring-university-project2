@@ -220,7 +220,7 @@ class NotificationServiceTest {
                 .appointmentDate(LocalDate.now().plusDays(2))
                 .startTime(LocalTime.of(10, 0))
                 .endTime(LocalTime.of(10, 30))
-                .status(AppointmentStatus.BOOKED)
+                .status(AppointmentStatus.PENDING)
                 .build();
     }
 

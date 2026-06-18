@@ -25,6 +25,8 @@ public interface AppointmentSlotRepository extends JpaRepository<AppointmentSlot
 
     List<AppointmentSlot> findBySlotDateAndIsActiveTrueOrderByStartTimeAsc(LocalDate slotDate);
 
+    List<AppointmentSlot> findBySlotDateGreaterThanEqualAndIsActiveTrueOrderBySlotDateAscStartTimeAsc(LocalDate slotDate);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<AppointmentSlot> findByIdAndIsActiveTrue(UUID id);
 

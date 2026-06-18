@@ -28,7 +28,7 @@ const navItems = [
   { label: 'Products', href: ROUTES.STOCK_PRODUCTS, icon: Package },
   { label: 'Inventory', href: ROUTES.ADMIN_INVENTORY, icon: Truck },
   { label: 'QR Codes', icon: QrCode },
-  { label: 'Appointments', icon: Calendar },
+  { label: 'Appointments', href: ROUTES.ADMIN_APPOINTMENTS, icon: Calendar },
   { label: 'Customers', icon: Users },
 ];
 

@@ -106,6 +106,8 @@ function BookAppointmentContent() {
   const [visibleMonth, setVisibleMonth] = useState(() => parseDateKey(todayKey));
   const [slots, setSlots] = useState<AvailableSlot[]>([]);
   const [selectedSlotId, setSelectedSlotId] = useState<string | null>(null);
+  const [selectedStartTime, setSelectedStartTime] = useState<string | null>(null);
+  const [selectedEndTime, setSelectedEndTime] = useState<string | null>(null);
   const [notes, setNotes] = useState('');
   const [isLoadingSlots, setIsLoadingSlots] = useState(true);
   const [isBooking, setIsBooking] = useState(false);
@@ -146,11 +148,39 @@ function BookAppointmentContent() {
     [slots]
   );
 
+  const availableChunks = useMemo(() => {
+    const chunks: Array<{ parentSlotId: string; startTime: string; endTime: string; capacity: number; isLow: boolean }> = [];
+    availableSlots.forEach(slot => {
+      const [h, m] = slot.startTime.split(':').map(Number);
+      const [endH, endM] = slot.endTime.split(':').map(Number);
+      const startTotal = h * 60 + m;
+      const endTotal = endH * 60 + endM;
+
+      for (let current = startTotal; current + 30 <= endTotal; current += 30) {
+        const startHour = Math.floor(current / 60);
+        const startMin = current % 60;
+        const endHour = Math.floor((current + 30) / 60);
+        const endMin = (current + 30) % 60;
+        
+        chunks.push({
+          parentSlotId: slot.id,
+          startTime: `${pad(startHour)}:${pad(startMin)}:00`,
+          endTime: `${pad(endHour)}:${pad(endMin)}:00`,
+          capacity: getRemainingCapacity(slot),
+          isLow: getRemainingCapacity(slot) <= 2
+        });
+      }
+    });
+    return chunks;
+  }, [availableSlots]);
+
   const fetchSlots = useCallback(async () => {
     setIsLoadingSlots(true);
     setError(null);
     setSuccessMessage(null);
     setSelectedSlotId(null);
+    setSelectedStartTime(null);
+    setSelectedEndTime(null);
 
     try {
       const response = await appointmentService.getAvailableSlots({ date: selectedDate });
@@ -182,15 +212,10 @@ function BookAppointmentContent() {
     setVisibleMonth((current) => new Date(current.getFullYear(), current.getMonth() + direction, 1));
   };
 
-  const handleSelectSlot = (slotId: string) => {
-    setSelectedSlotId(slotId);
-    setActiveStep(2);
-  };
-
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
-    if (!selectedSlot) {
+    if (!selectedSlot || !selectedStartTime || !selectedEndTime) {
       setError('Please select an available time before confirming your booking.');
       return;
     }
@@ -202,12 +227,16 @@ function BookAppointmentContent() {
     try {
       const response = await appointmentService.bookAppointment({
         appointmentSlotId: selectedSlot.id,
+        startTime: selectedStartTime,
+        endTime: selectedEndTime,
         notes: notes.trim() || undefined,
       });
 
       if (response.success) {
-        setSuccessMessage(response.message || 'Appointment booked successfully.');
+        setSuccessMessage('Booking placed');
         setSelectedSlotId(null);
+        setSelectedStartTime(null);
+        setSelectedEndTime(null);
         setActiveStep(0);
         await fetchSlots();
       } else {
@@ -293,7 +322,7 @@ function BookAppointmentContent() {
               <div>
                 <p className="text-base font-bold text-[var(--spring-olive)]">{successMessage}</p>
                 <p className="mt-1 text-sm text-[var(--spring-olive)]/70">
-                  A confirmation email has been sent with your appointment details.
+                  Your booking is pending shop confirmation. You&apos;ll be notified once it&apos;s confirmed.
                 </p>
                 <Link
                   href={ROUTES.APPOINTMENTS}
@@ -434,13 +463,13 @@ function BookAppointmentContent() {
                       Available Times
                     </h2>
                     <p className="text-xs text-base-content/45 mt-0.5">
-                      {selectedSlot
-                        ? `${formatTime(selectedSlot.startTime)} – ${formatTime(selectedSlot.endTime)}`
-                        : `${availableSlots.length} slot${availableSlots.length === 1 ? '' : 's'} open`}
+                      {selectedStartTime && selectedEndTime
+                        ? `${formatTime(selectedStartTime)} – ${formatTime(selectedEndTime)}`
+                        : `${availableChunks.length} time slot${availableChunks.length === 1 ? '' : 's'} open`}
                     </p>
                   </div>
                 </div>
-                {selectedSlot && (
+                {selectedStartTime && (
                   <span className="rounded-full bg-[var(--spring-green)]/15 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.1em] text-[var(--spring-olive)]">
                     Selected
                   </span>
@@ -451,7 +480,7 @@ function BookAppointmentContent() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {isLoadingSlots ? (
                     <SlotSkeleton />
-                  ) : availableSlots.length === 0 ? (
+                  ) : availableChunks.length === 0 ? (
                     <div className="sm:col-span-2 rounded-xl border border-dashed border-base-300/80 bg-base-100/30 p-8 text-center">
                       <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-base-200/50 text-base-content/25">
                         <Calendar className="h-6 w-6" />
@@ -464,16 +493,22 @@ function BookAppointmentContent() {
                       </p>
                     </div>
                   ) : (
-                    availableSlots.map((slot) => {
-                      const isSelected = slot.id === selectedSlotId;
-                      const capacity = getRemainingCapacity(slot);
-                      const isLow = capacity <= 2;
+                    availableChunks.map((chunk) => {
+                      const isSelected = chunk.parentSlotId === selectedSlotId && chunk.startTime === selectedStartTime;
+                      const capacity = chunk.capacity;
+                      const isLow = chunk.isLow;
+                      const key = `${chunk.parentSlotId}-${chunk.startTime}`;
 
                       return (
                         <button
-                          key={slot.id}
+                          key={key}
                           type="button"
-                          onClick={() => handleSelectSlot(slot.id)}
+                          onClick={() => {
+                            setSelectedSlotId(chunk.parentSlotId);
+                            setSelectedStartTime(chunk.startTime);
+                            setSelectedEndTime(chunk.endTime);
+                            setActiveStep(2);
+                          }}
                           className={`group relative rounded-xl border px-4 py-4 text-left transition-all duration-200 ${
                             isSelected
                               ? 'border-[var(--spring-green)] bg-gradient-to-br from-[var(--spring-green)] to-[var(--spring-green-dark)] text-white shadow-lg shadow-[var(--spring-green)]/20 scale-[1.02]'
@@ -482,14 +517,14 @@ function BookAppointmentContent() {
                         >
                           <div className="flex items-center justify-between">
                             <span className={`text-[15px] font-bold ${isSelected ? 'text-white' : 'text-base-content'}`}>
-                              {formatTime(slot.startTime)}
+                              {formatTime(chunk.startTime)}
                             </span>
                             {isSelected && (
                               <CheckCircle className="h-4.5 w-4.5 text-white/90" />
                             )}
                           </div>
                           <p className={`mt-1 text-xs ${isSelected ? 'text-white/70' : 'text-base-content/45'}`}>
-                            {formatTime(slot.startTime)} – {formatTime(slot.endTime)}
+                            {formatTime(chunk.startTime)} – {formatTime(chunk.endTime)}
                           </p>
                           <div className="mt-2.5 flex items-center gap-1.5">
                             <Users className={`h-3 w-3 ${isSelected ? 'text-white/60' : isLow ? 'text-amber-500' : 'text-base-content/30'}`} />
@@ -627,9 +662,9 @@ function BookAppointmentContent() {
                   </div>
                   <div>
                     <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-base-content/40">Time</p>
-                    <p className={`mt-0.5 text-sm font-semibold ${selectedSlot ? 'text-base-content' : 'text-base-content/30'}`}>
-                      {selectedSlot
-                        ? `${formatTime(selectedSlot.startTime)} – ${formatTime(selectedSlot.endTime)}`
+                    <p className={`mt-0.5 text-sm font-semibold ${selectedStartTime ? 'text-base-content' : 'text-base-content/30'}`}>
+                      {selectedStartTime && selectedEndTime
+                        ? `${formatTime(selectedStartTime)} – ${formatTime(selectedEndTime)}`
                         : 'Not selected yet'}
                     </p>
                   </div>
@@ -666,10 +701,10 @@ function BookAppointmentContent() {
               <div className="px-5 py-3 border-t border-base-200/60 bg-base-100/30">
                 <div className="flex items-center gap-2">
                   <div className={`h-2 w-2 rounded-full transition-colors ${
-                    selectedSlot ? 'bg-emerald-500 animate-pulse' : 'bg-base-300'
+                    selectedStartTime ? 'bg-emerald-500 animate-pulse' : 'bg-base-300'
                   }`} />
                   <span className="text-[11px] font-semibold text-base-content/50">
-                    {selectedSlot ? 'Ready to confirm' : 'Select date & time to continue'}
+                    {selectedStartTime ? 'Ready to confirm' : 'Select date & time to continue'}
                   </span>
                 </div>
               </div>

@@ -59,9 +59,9 @@ class AppointmentControllerSecurityTest {
 
     @Test
     @WithMockUser(roles = "CUSTOMER")
-    void availableSlotsRejectMissingDate() throws Exception {
+    void availableSlotsAllowsMissingDate() throws Exception {
         mockMvc.perform(get("/api/appointments/available-slots"))
-                .andExpect(status().isBadRequest());
+                .andExpect(status().isOk());
     }
 
     @Test

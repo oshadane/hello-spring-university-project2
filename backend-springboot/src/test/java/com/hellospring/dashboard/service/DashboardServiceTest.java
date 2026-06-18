@@ -126,7 +126,7 @@ class DashboardServiceTest {
         Appointment appointment = Appointment.builder()
                 .appointmentDate(today)
                 .startTime(LocalTime.of(10, 0))
-                .status(AppointmentStatus.BOOKED)
+                .status(AppointmentStatus.PENDING)
                 .createdAt(now.minusMinutes(5))
                 .build();
         NotificationLog notification = NotificationLog.builder()
@@ -180,14 +180,19 @@ class DashboardServiceTest {
                 any(LocalDateTime.class))).thenReturn(1L);
 
         when(appointmentRepository.count()).thenReturn(9L);
-        when(appointmentRepository.countByStatus(AppointmentStatus.BOOKED)).thenReturn(4L);
+        when(appointmentRepository.countByStatus(AppointmentStatus.PENDING)).thenReturn(2L);
+        when(appointmentRepository.countByStatus(AppointmentStatus.CONFIRMED)).thenReturn(2L);
+        when(appointmentRepository.countByStatus(AppointmentStatus.REJECTED)).thenReturn(0L);
         when(appointmentRepository.countByStatus(AppointmentStatus.CANCELLED)).thenReturn(2L);
         when(appointmentRepository.countByStatus(AppointmentStatus.COMPLETED)).thenReturn(2L);
         when(appointmentRepository.countByStatus(AppointmentStatus.NO_SHOW)).thenReturn(1L);
         when(appointmentRepository.countByAppointmentDate(any(LocalDate.class))).thenReturn(2L);
         when(appointmentRepository.countByAppointmentDateGreaterThanEqualAndStatus(
                 any(LocalDate.class),
-                eq(AppointmentStatus.BOOKED))).thenReturn(5L);
+                eq(AppointmentStatus.PENDING))).thenReturn(2L);
+        when(appointmentRepository.countByAppointmentDateGreaterThanEqualAndStatus(
+                any(LocalDate.class),
+                eq(AppointmentStatus.CONFIRMED))).thenReturn(3L);
         when(appointmentSlotRepository.countAvailableSlotsByDate(any(LocalDate.class))).thenReturn(3L);
 
         when(notificationLogRepository.count()).thenReturn(11L);

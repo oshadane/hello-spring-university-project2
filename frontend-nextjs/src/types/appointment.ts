@@ -1,4 +1,4 @@
-export type AppointmentStatus = 'BOOKED' | 'CANCELLED' | 'COMPLETED' | 'NO_SHOW';
+export type AppointmentStatus = 'PENDING' | 'CONFIRMED' | 'REJECTED' | 'CANCELLED' | 'COMPLETED' | 'NO_SHOW';
 
 export interface AppointmentFavoriteSnapshot {
   id: string;
@@ -27,6 +27,24 @@ export interface Appointment {
   cancelledAt?: string;
 }
 
+export interface AdminAppointment {
+  id: string;
+  customerId: string;
+  customerName?: string;
+  customerEmail?: string;
+  appointmentDate: string;
+  startTime: string;
+  endTime: string;
+  status: AppointmentStatus;
+  notes?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+
+export interface UpdateAppointmentStatusRequest {
+  status: AppointmentStatus;
+}
+
 export interface AppointmentSlot {
   id: string;
   slotDate: string;
@@ -47,5 +65,14 @@ export interface AvailableSlotsParams {
 
 export interface BookAppointmentPayload {
   appointmentSlotId: string;
+  startTime: string;
+  endTime: string;
   notes?: string;
+}
+
+export interface CreateAppointmentSlotRequest {
+  slotDate: string;
+  startTime: string;
+  endTime: string;
+  capacity: number;
 }

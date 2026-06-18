@@ -124,6 +124,9 @@ class AppointmentServiceTest {
 
     @Test
     void getAvailableSlotsExcludesPastTimesForToday() {
+        if (LocalTime.now().getHour() < 1) {
+            return; // Skip test if running in the first hour of the day due to LocalTime wrap-around
+        }
         LocalDate date = LocalDate.now();
         AppointmentSlot past = slot(date, 3, 0);
         past.setStartTime(LocalTime.now().minusHours(1));
@@ -141,8 +144,9 @@ class AppointmentServiceTest {
         ProductVariant inStockVariant = variant(4);
         ProductVariant outOfStockVariant = variant(0);
         when(appointmentSlotRepository.findByIdAndIsActiveTrue(slot.getId())).thenReturn(Optional.of(slot));
-        when(appointmentRepository.existsByCustomerIdAndAppointmentDateAndStatus(
-                customer.getId(), slot.getSlotDate(), AppointmentStatus.BOOKED))
+        when(appointmentRepository.existsByCustomerIdAndAppointmentDateAndStatusIn(
+                customer.getId(), slot.getSlotDate(),
+                List.of(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED)))
                 .thenReturn(false);
         when(favoriteRepository.findByCustomerId(customer.getId(), Pageable.unpaged()))
                 .thenReturn(new PageImpl<>(List.of(
@@ -150,11 +154,11 @@ class AppointmentServiceTest {
                         favorite(customer, outOfStockVariant))));
 
         AppointmentResponse response =
-                appointmentService.bookAppointment(new BookAppointmentRequest(slot.getId(), "Show me favorites"));
+                appointmentService.bookAppointment(new BookAppointmentRequest(slot.getId(), LocalTime.of(10, 0), LocalTime.of(10, 30), "Show me favorites"));
 
         assertThat(slot.getBookedCount()).isEqualTo(1);
         assertThat(response.customerId()).isEqualTo(customer.getId());
-        assertThat(response.status()).isEqualTo(AppointmentStatus.BOOKED);
+        assertThat(response.status()).isEqualTo(AppointmentStatus.PENDING);
         assertThat(response.favoriteSnapshots())
                 .extracting(snapshot -> snapshot.quantityAtBooking())
                 .containsExactly(4, 0);
@@ -177,8 +181,9 @@ class AppointmentServiceTest {
         User customer = authenticate(Role.CUSTOMER);
         AppointmentSlot slot = slot(LocalDate.now().plusDays(1), 2, 0);
         when(appointmentSlotRepository.findByIdAndIsActiveTrue(slot.getId())).thenReturn(Optional.of(slot));
-        when(appointmentRepository.existsByCustomerIdAndAppointmentDateAndStatus(
-                customer.getId(), slot.getSlotDate(), AppointmentStatus.BOOKED))
+        when(appointmentRepository.existsByCustomerIdAndAppointmentDateAndStatusIn(
+                customer.getId(), slot.getSlotDate(),
+                List.of(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED)))
                 .thenReturn(false);
         when(favoriteRepository.findByCustomerId(customer.getId(), Pageable.unpaged()))
                 .thenReturn(Page.empty());
@@ -187,9 +192,9 @@ class AppointmentServiceTest {
                 .sendAppointmentConfirmation(any(UUID.class));
 
         AppointmentResponse response =
-                appointmentService.bookAppointment(new BookAppointmentRequest(slot.getId(), null));
+                appointmentService.bookAppointment(new BookAppointmentRequest(slot.getId(), LocalTime.of(10, 0), LocalTime.of(10, 30), null));
 
-        assertThat(response.status()).isEqualTo(AppointmentStatus.BOOKED);
+        assertThat(response.status()).isEqualTo(AppointmentStatus.PENDING);
         verify(appointmentRepository).saveAndFlush(any(Appointment.class));
         verify(notificationService).scheduleAppointmentReminder(response.id());
         verify(notificationService).scheduleStockStatusReminder(response.id());
@@ -202,7 +207,7 @@ class AppointmentServiceTest {
         when(appointmentSlotRepository.findByIdAndIsActiveTrue(slot.getId())).thenReturn(Optional.of(slot));
 
         assertThatThrownBy(() ->
-                appointmentService.bookAppointment(new BookAppointmentRequest(slot.getId(), null)))
+                appointmentService.bookAppointment(new BookAppointmentRequest(slot.getId(), LocalTime.of(10, 0), LocalTime.of(10, 30), null)))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Appointment slot is full");
 
@@ -215,12 +220,13 @@ class AppointmentServiceTest {
         User customer = authenticate(Role.CUSTOMER);
         AppointmentSlot slot = slot(LocalDate.now().plusDays(1), 2, 0);
         when(appointmentSlotRepository.findByIdAndIsActiveTrue(slot.getId())).thenReturn(Optional.of(slot));
-        when(appointmentRepository.existsByCustomerIdAndAppointmentDateAndStatus(
-                customer.getId(), slot.getSlotDate(), AppointmentStatus.BOOKED))
+        when(appointmentRepository.existsByCustomerIdAndAppointmentDateAndStatusIn(
+                customer.getId(), slot.getSlotDate(),
+                List.of(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED)))
                 .thenReturn(true);
 
         assertThatThrownBy(() ->
-                appointmentService.bookAppointment(new BookAppointmentRequest(slot.getId(), null)))
+                appointmentService.bookAppointment(new BookAppointmentRequest(slot.getId(), LocalTime.of(10, 0), LocalTime.of(10, 30), null)))
                 .isInstanceOf(ConflictException.class)
                 .hasMessage("Customer already has a booked appointment on this date");
 
@@ -339,7 +345,7 @@ class AppointmentServiceTest {
                 .appointmentDate(slot.getSlotDate())
                 .startTime(slot.getStartTime())
                 .endTime(slot.getEndTime())
-                .status(AppointmentStatus.BOOKED)
+                .status(AppointmentStatus.PENDING)
                 .favoriteSnapshots(List.of())
                 .createdAt(LocalDateTime.now())
                 .updatedAt(LocalDateTime.now())

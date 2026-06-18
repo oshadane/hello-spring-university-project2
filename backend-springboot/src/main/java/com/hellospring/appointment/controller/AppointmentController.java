@@ -29,16 +29,15 @@ import org.springframework.validation.annotation.Validated;
 @RestController
 @RequestMapping("/api/appointments")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('CUSTOMER')")
 @Validated
 public class AppointmentController {
 
     private final AppointmentService appointmentService;
 
+    @PreAuthorize("hasAnyRole('CUSTOMER', 'OWNER')")
     @GetMapping("/available-slots")
     public ResponseEntity<ApiResponse<List<AvailableSlotResponse>>> getAvailableSlots(
             @RequestParam(required = false)
-            @NotNull
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate date) {
         return ResponseEntity.ok(ApiResponse.success(
@@ -46,6 +45,7 @@ public class AppointmentController {
                 appointmentService.getAvailableSlots(date)));
     }
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @PostMapping
     public ResponseEntity<ApiResponse<AppointmentResponse>> bookAppointment(
             @Valid @RequestBody BookAppointmentRequest request) {
@@ -56,6 +56,7 @@ public class AppointmentController {
                         appointmentService.bookAppointment(request)));
     }
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @GetMapping("/my")
     public ResponseEntity<ApiResponse<Page<AppointmentResponse>>> getMyAppointments(Pageable pageable) {
         return ResponseEntity.ok(ApiResponse.success(
@@ -63,6 +64,7 @@ public class AppointmentController {
                 appointmentService.getMyAppointments(pageable)));
     }
 
+    @PreAuthorize("hasRole('CUSTOMER')")
     @PostMapping("/{appointmentId}/cancel")
     public ResponseEntity<ApiResponse<AppointmentResponse>> cancelAppointment(@PathVariable UUID appointmentId) {
         return ResponseEntity.ok(ApiResponse.success(

@@ -59,14 +59,21 @@ public class AppointmentService {
     private final NotificationService notificationService;
 
     @Transactional(readOnly = true)
-    public List<AvailableSlotResponse> getAvailableSlots(@NotNull LocalDate date) {
-        validateDateNotPast(date);
-
-        return appointmentSlotRepository.findBySlotDateAndIsActiveTrueOrderByStartTimeAsc(date).stream()
-                .filter(this::hasRemainingCapacity)
-                .filter(this::isSlotInFuture)
-                .map(appointmentMapper::toAvailableSlotResponse)
-                .toList();
+    public List<AvailableSlotResponse> getAvailableSlots(LocalDate date) {
+        if (date != null) {
+            validateDateNotPast(date);
+            return appointmentSlotRepository.findBySlotDateAndIsActiveTrueOrderByStartTimeAsc(date).stream()
+                    .filter(this::hasRemainingCapacity)
+                    .filter(this::isSlotInFuture)
+                    .map(appointmentMapper::toAvailableSlotResponse)
+                    .toList();
+        } else {
+            return appointmentSlotRepository.findBySlotDateGreaterThanEqualAndIsActiveTrueOrderBySlotDateAscStartTimeAsc(LocalDate.now()).stream()
+                    .filter(this::hasRemainingCapacity)
+                    .filter(this::isSlotInFuture)
+                    .map(appointmentMapper::toAvailableSlotResponse)
+                    .toList();
+        }
     }
 
     @Transactional
@@ -76,8 +83,20 @@ public class AppointmentService {
                 .orElseThrow(() -> new ResourceNotFoundException(SLOT_NOT_FOUND_MESSAGE));
 
         validateBookableSlot(slot);
-        if (appointmentRepository.existsByCustomerIdAndAppointmentDateAndStatus(
-                customer.getId(), slot.getSlotDate(), AppointmentStatus.BOOKED)) {
+
+        if (request.startTime().isBefore(slot.getStartTime()) || request.endTime().isAfter(slot.getEndTime())) {
+            throw new BadRequestException("Requested time falls outside the available slot hours");
+        }
+        if (!request.endTime().isAfter(request.startTime())) {
+            throw new BadRequestException("End time must be after start time");
+        }
+        if (LocalDateTime.of(slot.getSlotDate(), request.startTime()).isBefore(LocalDateTime.now())) {
+            throw new BadRequestException("Appointment time is in the past");
+        }
+
+        if (appointmentRepository.existsByCustomerIdAndAppointmentDateAndStatusIn(
+                customer.getId(), slot.getSlotDate(),
+                List.of(AppointmentStatus.PENDING, AppointmentStatus.CONFIRMED))) {
             throw new ConflictException("Customer already has a booked appointment on this date");
         }
 
@@ -85,9 +104,9 @@ public class AppointmentService {
                 .customer(customer)
                 .appointmentSlot(slot)
                 .appointmentDate(slot.getSlotDate())
-                .startTime(slot.getStartTime())
-                .endTime(slot.getEndTime())
-                .status(AppointmentStatus.BOOKED)
+                .startTime(request.startTime())
+                .endTime(request.endTime())
+                .status(AppointmentStatus.PENDING)
                 .notes(request.notes())
                 .build();
 
@@ -123,8 +142,10 @@ public class AppointmentService {
         if (appointment.getStatus() == AppointmentStatus.CANCELLED) {
             return appointmentMapper.toAppointmentResponse(appointment);
         }
-        if (appointment.getStatus() != AppointmentStatus.BOOKED) {
-            throw new BadRequestException("Only booked appointments can be cancelled");
+        if (appointment.getStatus() != AppointmentStatus.PENDING
+                && appointment.getStatus() != AppointmentStatus.CONFIRMED
+                && appointment.getStatus() != AppointmentStatus.REJECTED) {
+            throw new BadRequestException("Only pending, confirmed, or rejected appointments can be cancelled");
         }
 
         AppointmentSlot slot = appointment.getAppointmentSlot();
@@ -169,6 +190,70 @@ public class AppointmentService {
                 .build();
 
         return appointmentMapper.toAvailableSlotResponse(appointmentSlotRepository.saveAndFlush(slot));
+    }
+
+    @Transactional(readOnly = true)
+    public Page<com.hellospring.appointment.dto.AdminAppointmentResponse> getAllAppointmentsForAdmin(Pageable pageable) {
+        User owner = getCurrentUser();
+        if (owner.getRole() != Role.OWNER) {
+            throw new AccessDeniedException("Access denied");
+        }
+        return appointmentRepository.findAllByOrderByAppointmentDateDescStartTimeDesc(pageable)
+                .map(appointmentMapper::toAdminAppointmentResponse);
+    }
+
+    @Transactional
+    public com.hellospring.appointment.dto.AdminAppointmentResponse updateAppointmentStatus(UUID appointmentId, com.hellospring.appointment.dto.UpdateAppointmentStatusRequest request) {
+        User owner = getCurrentUser();
+        if (owner.getRole() != Role.OWNER) {
+            throw new AccessDeniedException("Access denied");
+        }
+        
+        Appointment appointment = appointmentRepository.findById(appointmentId)
+                .orElseThrow(() -> new ResourceNotFoundException(APPOINTMENT_NOT_FOUND_MESSAGE));
+
+        AppointmentStatus currentStatus = appointment.getStatus();
+        AppointmentStatus targetStatus = request.status();
+
+        validateAdminStatusTransition(currentStatus, targetStatus);
+
+        // Release slot capacity when rejecting or cancelling
+        if ((targetStatus == AppointmentStatus.REJECTED || targetStatus == AppointmentStatus.CANCELLED)
+                && currentStatus != AppointmentStatus.REJECTED && currentStatus != AppointmentStatus.CANCELLED) {
+            releaseSlotCapacity(appointment);
+        }
+        
+        appointment.setStatus(targetStatus);
+        return appointmentMapper.toAdminAppointmentResponse(appointmentRepository.saveAndFlush(appointment));
+    }
+
+    private void validateAdminStatusTransition(AppointmentStatus current, AppointmentStatus target) {
+        boolean valid = switch (current) {
+            case PENDING -> target == AppointmentStatus.CONFIRMED
+                    || target == AppointmentStatus.REJECTED
+                    || target == AppointmentStatus.CANCELLED;
+            case CONFIRMED -> target == AppointmentStatus.COMPLETED
+                    || target == AppointmentStatus.NO_SHOW
+                    || target == AppointmentStatus.CANCELLED;
+            default -> false;
+        };
+
+        if (!valid) {
+            throw new BadRequestException(
+                    String.format("Cannot transition appointment from %s to %s", current, target));
+        }
+    }
+
+    private void releaseSlotCapacity(Appointment appointment) {
+        AppointmentSlot slot = appointment.getAppointmentSlot();
+        if (slot != null) {
+            AppointmentSlot lockedSlot = appointmentSlotRepository.findByIdForUpdate(slot.getId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Appointment slot not found"));
+            if (lockedSlot.getBookedCount() > 0) {
+                lockedSlot.setBookedCount(lockedSlot.getBookedCount() - 1);
+                appointmentSlotRepository.save(lockedSlot);
+            }
+        }
     }
 
     private AppointmentFavoriteSnapshot createSnapshot(ProductVariant variant) {
