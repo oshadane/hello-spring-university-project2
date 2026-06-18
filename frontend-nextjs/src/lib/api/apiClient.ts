@@ -48,8 +48,9 @@ async function request<TResponse>(
   }
 
   if (!response.ok) {
+    const errorMsg = (responseData as { message?: string })?.message || 'An error occurred during the request';
     throw new ApiClientError(
-      responseData?.message || 'An error occurred during the request',
+      errorMsg,
       response.status,
       responseData
     );
