@@ -7,6 +7,7 @@ export const ROUTES = {
   FAVORITES: '/favorites',
   APPOINTMENTS: '/appointments',
   APPOINTMENT_BOOK: '/appointments/book',
+  ASSISTANT: '/assistant',
   ACCOUNT: '/account',
   ADMIN_DASHBOARD: '/admin/dashboard',
   STOCK_PRODUCTS: '/stock-manager/products',

@@ -242,7 +242,7 @@ function CustomerPortalContent() {
 
   return (
     <main className="flex-grow">
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-8 lg:py-12">
+      <div className="w-full mx-auto px-4 md:px-8 lg:px-12 xl:px-16 py-8 lg:py-12">
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
 
           {/* ────── Sidebar ────── */}
