@@ -92,7 +92,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   // ── Initial load ──
   useEffect(() => {
-    fetchUser();
+    const timeoutId = window.setTimeout(() => {
+      void fetchUser();
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
   }, [fetchUser]);
 
   // ── Sync across tabs / components ──

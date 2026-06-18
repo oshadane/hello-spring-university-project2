@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
 import Link from 'next/link';
-import { Heart } from 'lucide-react';
 import { Product } from '@/types/product';
 import { ROUTES } from '@/constants/routes';
+import { FavoriteButton } from '@/components/favorites/FavoriteButton';
 
 interface ProductCardProps {
   product: Product;
@@ -12,10 +12,10 @@ interface ProductCardProps {
 }
 
 export const ProductCard: React.FC<ProductCardProps> = ({ product, className = '' }) => {
-  const [isFav, setIsFav] = useState(false);
-
   const primaryImage = product.images?.find((img) => img.isPrimary) || product.images?.[0];
   const imageUrl = primaryImage?.imageUrl || '/assets/placeholder.png';
+  const favoriteVariantId =
+    product.variants?.find((variant) => variant.isActive)?.id || product.variants?.[0]?.id || '';
 
   // Unique colors from variants
   const colors = Array.from(
@@ -71,25 +71,10 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className = '
         )}
 
         {/* Favorite button */}
-        <button
-          className={`absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center shadow-sm transition-all duration-200 ${
-            isFav
-              ? 'bg-[var(--spring-green)] text-white'
-              : 'bg-white/90 backdrop-blur-sm text-base-content/50 hover:text-[var(--spring-olive)] hover:bg-white'
-          }`}
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            setIsFav(!isFav);
-          }}
-          aria-label="Add to favorites"
-        >
-          <Heart
-            className="w-3.5 h-3.5"
-            strokeWidth={1.8}
-            fill={isFav ? 'currentColor' : 'none'}
-          />
-        </button>
+        <FavoriteButton
+          variantId={favoriteVariantId}
+          className="absolute top-3 right-3 w-8 h-8 rounded-full flex items-center justify-center shadow-sm transition-all duration-200 bg-white/90 backdrop-blur-sm text-base-content/50 hover:text-[var(--spring-olive)] hover:bg-white data-[favorited=true]:bg-[var(--spring-green)] data-[favorited=true]:text-white disabled:cursor-not-allowed disabled:opacity-70"
+        />
       </Link>
 
       {/* Info section */}
