@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Calendar, Heart, LogOut, User } from 'lucide-react';
+import { Calendar, Heart, LogOut, MessageCircle, User } from 'lucide-react';
 import { ROUTES } from '@/constants/routes';
 import { useAuth } from '@/hooks/useAuth';
 
 const CUSTOMER_LINKS = [
   { label: 'My Favorites', href: ROUTES.FAVORITES, icon: Heart },
   { label: 'Appointments', href: ROUTES.APPOINTMENTS, icon: Calendar },
+  { label: 'Spring Assistant', href: ROUTES.ASSISTANT, icon: MessageCircle },
   { label: 'Account Details', href: ROUTES.ACCOUNT, icon: User },
 ];
 

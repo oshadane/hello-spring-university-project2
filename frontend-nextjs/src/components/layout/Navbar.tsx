@@ -10,6 +10,7 @@ import { useAuth } from '@/hooks/useAuth';
 // Public links visible to everyone
 const PUBLIC_LINKS = [
   { label: 'Shop', href: ROUTES.PRODUCTS },
+  { label: 'Assistant', href: ROUTES.ASSISTANT },
   { label: 'New Arrivals', href: '#' },
   { label: 'Trending', href: '#' },
   { label: 'Collections', href: '#' },
@@ -141,7 +142,7 @@ export const Navbar = () => {
 
   return (
     <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-base-200/60">
-      <nav className="max-w-7xl mx-auto px-4 lg:px-8">
+      <nav className="w-full px-4 md:px-8 lg:px-12 xl:px-16">
         <div className="flex items-center justify-between h-16">
           {/* Brand */}
           <Link
@@ -152,7 +153,7 @@ export const Navbar = () => {
           </Link>
 
           {/* Center Nav Links — Desktop */}
-          <div className="hidden lg:flex items-center gap-1">
+          <div className="hidden xl:flex items-center gap-1">
             {PUBLIC_LINKS.map((link) => (
               <Link
                 key={link.label}
@@ -275,7 +276,7 @@ export const Navbar = () => {
           {/* Hamburger — Mobile */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="lg:hidden p-2 -mr-2 text-base-content/70 hover:text-base-content transition-colors"
+            className="xl:hidden p-2 -mr-2 text-base-content/70 hover:text-base-content transition-colors"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -285,8 +286,8 @@ export const Navbar = () => {
 
       {/* Mobile Menu */}
       {mobileOpen && (
-        <div className="lg:hidden border-t border-base-200/60 bg-white">
-          <div className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
+        <div className="xl:hidden border-t border-base-200/60 bg-white">
+          <div className="w-full px-4 md:px-8 py-4 flex flex-col gap-1">
             {PUBLIC_LINKS.map((link) => (
               <Link
                 key={link.label}

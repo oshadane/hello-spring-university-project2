@@ -61,7 +61,7 @@ export default function ProductsPage() {
     <PublicLayout>
       {/* Page header */}
       <div className="bg-white border-b border-base-200/70">
-        <div className="max-w-7xl mx-auto px-4 lg:px-8 py-10 md:py-14">
+        <div className="w-full mx-auto px-4 md:px-8 lg:px-12 xl:px-16 py-10 md:py-14">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
               <p className="text-[11px] font-bold tracking-[0.14em] uppercase text-base-content/40 mb-2">
@@ -84,7 +84,7 @@ export default function ProductsPage() {
       </div>
 
       {/* Main content */}
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-8 md:py-10">
+      <div className="w-full mx-auto px-4 md:px-8 lg:px-12 xl:px-16 py-8 md:py-10">
         <ProductFilters
           categories={categories}
           currentFilters={filters}

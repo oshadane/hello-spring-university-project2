@@ -41,7 +41,7 @@ export const Footer = () => {
   return (
     <footer className="bg-white border-t border-base-200/70">
       {/* Main footer content */}
-      <div className="max-w-7xl mx-auto px-4 lg:px-8 py-16">
+      <div className="w-full mx-auto px-4 md:px-8 lg:px-12 xl:px-16 py-16">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-12">
 
           {/* Brand column — spans 2 on lg */}
@@ -188,7 +188,7 @@ export const Footer = () => {
 
       {/* Bottom bar */}
       <div className="border-t border-base-200/70 bg-base-50">
-        <div className="max-w-7xl mx-auto px-4 lg:px-8 py-5 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div className="w-full mx-auto px-4 md:px-8 lg:px-12 xl:px-16 py-5 flex flex-col sm:flex-row justify-between items-center gap-3">
           <p className="text-xs text-base-content/40">
             © {new Date().getFullYear()} Hello Spring. All rights reserved.
           </p>

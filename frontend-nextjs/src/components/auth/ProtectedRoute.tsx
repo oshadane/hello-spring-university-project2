@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { useRouter, usePathname } from 'next/navigation';
+import React, { useEffect } from 'react';
+import { usePathname, useRouter } from 'next/navigation';
 import { useAuthContext } from '@/context/AuthContext';
 import { UserRole } from '@/types/auth';
 import { ROUTES } from '@/constants/routes';
@@ -14,40 +14,43 @@ interface ProtectedRouteProps {
 }
 
 /**
- * Wraps a page that requires authentication and (optionally) specific roles.
- *
- * Behaviour:
- * - While auth is loading → shows a branded full-screen spinner
- * - If not authenticated → redirects to /login?redirect=<currentPath>
- * - If authenticated but role is not in allowedRoles → redirects to role-appropriate home
- * - Otherwise → renders children
+ * Wraps a page that requires authentication and optionally specific roles.
  */
 export function ProtectedRoute({ children, allowedRoles }: ProtectedRouteProps) {
   const { isAuthenticated, isLoading, role } = useAuthContext();
   const router = useRouter();
   const pathname = usePathname();
 
-  // ── Still checking auth status ──
+  const loginUrl = !isLoading && !isAuthenticated
+    ? `${ROUTES.LOGIN}?redirect=${encodeURIComponent(pathname)}`
+    : null;
+  const roleRedirectUrl = !isLoading && isAuthenticated && allowedRoles && role && !allowedRoles.includes(role)
+    ? getRoleHome(role)
+    : null;
+
+  useEffect(() => {
+    if (loginUrl) {
+      router.replace(loginUrl);
+      return;
+    }
+
+    if (roleRedirectUrl) {
+      router.replace(roleRedirectUrl);
+    }
+  }, [loginUrl, roleRedirectUrl, router]);
+
   if (isLoading) {
     return <LoadingState fullScreen message="Checking authentication..." />;
   }
 
-  // ── Not logged in ──
-  if (!isAuthenticated) {
-    const loginUrl = `${ROUTES.LOGIN}?redirect=${encodeURIComponent(pathname)}`;
-    router.replace(loginUrl);
-    // Return spinner while redirect is processing
+  if (loginUrl) {
     return <LoadingState fullScreen message="Redirecting to login..." />;
   }
 
-  // ── Logged in but wrong role ──
-  if (allowedRoles && role && !allowedRoles.includes(role)) {
-    const home = getRoleHome(role);
-    router.replace(home);
+  if (roleRedirectUrl) {
     return <LoadingState fullScreen message="Redirecting..." />;
   }
 
-  // ── Authorised ──
   return <>{children}</>;
 }
 

@@ -11,4 +11,7 @@ export const API_ROUTES = {
   APPOINTMENTS: '/appointments',
   APPOINTMENTS_MY: '/appointments/my',
   APPOINTMENTS_AVAILABLE_SLOTS: '/appointments/available-slots',
+  CHATBOT_MESSAGES: '/chatbot/messages',
+  CHATBOT_CONVERSATIONS_MY: '/chatbot/conversations/my',
+  CHATBOT_CONVERSATIONS: '/chatbot/conversations',
 } as const;
