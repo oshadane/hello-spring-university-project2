@@ -79,4 +79,32 @@ public class AppointmentMapper {
                 appointment.getCreatedAt(),
                 appointment.getUpdatedAt());
     }
+
+    public com.hellospring.appointment.dto.AdminAppointmentResponse toAdminAppointmentResponse(Appointment appointment) {
+        if (appointment == null) {
+            return null;
+        }
+        
+        com.hellospring.user.entity.User customer = appointment.getCustomer();
+        String customerName = null;
+        String customerEmail = null;
+        if (customer != null) {
+            customerName = customer.getFullName();
+            customerEmail = customer.getEmail();
+        }
+
+        return new com.hellospring.appointment.dto.AdminAppointmentResponse(
+                appointment.getId(),
+                customer != null ? customer.getId() : null,
+                customerName,
+                customerEmail,
+                appointment.getAppointmentDate(),
+                appointment.getStartTime(),
+                appointment.getEndTime(),
+                appointment.getStatus(),
+                appointment.getNotes(),
+                appointment.getCreatedAt(),
+                appointment.getUpdatedAt()
+        );
+    }
 }

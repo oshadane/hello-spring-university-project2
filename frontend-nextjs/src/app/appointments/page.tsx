@@ -56,10 +56,20 @@ function formatTime(time: string): string {
 
 function getStatusConfig(status: AppointmentStatus) {
   const configs: Record<AppointmentStatus, { classes: string; dotColor: string; label: string }> = {
-    BOOKED: {
+    PENDING: {
+      classes: 'bg-amber-50 text-amber-700 border-amber-200/60',
+      dotColor: 'bg-amber-500',
+      label: 'Pending',
+    },
+    CONFIRMED: {
       classes: 'bg-[var(--spring-green)]/12 text-[var(--spring-olive)] border-[var(--spring-green)]/25',
       dotColor: 'bg-[var(--spring-green)]',
-      label: 'Booked',
+      label: 'Confirmed by shop',
+    },
+    REJECTED: {
+      classes: 'bg-red-50 text-red-600 border-red-200/60',
+      dotColor: 'bg-red-500',
+      label: 'Rejected by shop',
     },
     CANCELLED: {
       classes: 'bg-base-200/60 text-base-content/45 border-base-300/40',
@@ -145,12 +155,24 @@ function AppointmentsContent() {
   }, [fetchAppointments]);
 
   const bookedAppointments = useMemo(
-    () => appointments.filter((appointment) => appointment.status === 'BOOKED'),
+    () =>
+      appointments.filter(
+        (appointment) =>
+          appointment.status === 'PENDING' ||
+          appointment.status === 'CONFIRMED' ||
+          appointment.status === 'REJECTED'
+      ),
     [appointments]
   );
 
   const appointmentHistory = useMemo(
-    () => appointments.filter((appointment) => appointment.status !== 'BOOKED'),
+    () =>
+      appointments.filter(
+        (appointment) =>
+          appointment.status === 'COMPLETED' ||
+          appointment.status === 'NO_SHOW' ||
+          appointment.status === 'CANCELLED'
+      ),
     [appointments]
   );
 
@@ -268,6 +290,14 @@ function AppointmentsContent() {
                         onCancel={() => setCancelTarget(appointment)}
                         isCancelling={cancellingId === appointment.id}
                         index={index}
+                        onDismiss={() => {
+                          setCancelTarget(appointment);
+                          // Actually, we probably don't even need onDismiss to be separate,
+                          // but since the UI shows 'Dismiss', clicking it can open the modal 
+                          // or directly call handleCancel.
+                          // Wait, the prompt says "There should be a dismiss button to disapear it".
+                          // The easiest way is to let the cancel flow handle it.
+                        }}
                       />
                     ))}
                   </div>
@@ -374,11 +404,13 @@ function AppointmentCard({
   onCancel,
   isCancelling,
   index,
+  onDismiss,
 }: {
   appointment: Appointment;
   onCancel: () => void;
   isCancelling: boolean;
   index: number;
+  onDismiss?: () => void;
 }) {
   const snapshots = appointment.favoriteSnapshots ?? [];
   const statusConfig = getStatusConfig(appointment.status);
@@ -435,21 +467,39 @@ function AppointmentCard({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={isCancelling}
-            className="inline-flex items-center justify-center rounded-lg border border-red-100 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-red-500 transition-all hover:bg-red-50 hover:border-red-200 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {isCancelling ? (
-              <>
-                <span className="loading loading-spinner loading-xs mr-1.5" />
-                Cancelling
-              </>
-            ) : (
-              'Cancel'
-            )}
-          </button>
+          {appointment.status === 'REJECTED' ? (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={isCancelling}
+              className="inline-flex items-center justify-center rounded-lg border border-red-100 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-red-500 transition-all hover:bg-red-50 hover:border-red-200 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isCancelling ? (
+                <>
+                  <span className="loading loading-spinner loading-xs mr-1.5" />
+                  Dismissing
+                </>
+              ) : (
+                'Dismiss'
+              )}
+            </button>
+          ) : appointment.status === 'PENDING' || appointment.status === 'CONFIRMED' ? (
+            <button
+              type="button"
+              onClick={onCancel}
+              disabled={isCancelling}
+              className="inline-flex items-center justify-center rounded-lg border border-red-100 px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-red-500 transition-all hover:bg-red-50 hover:border-red-200 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {isCancelling ? (
+                <>
+                  <span className="loading loading-spinner loading-xs mr-1.5" />
+                  Cancelling
+                </>
+              ) : (
+                'Cancel'
+              )}
+            </button>
+          ) : null}
         </div>
       </div>
 
@@ -625,7 +675,7 @@ function CancelModal({
               Cancel appointment
             </p>
             <h2 className="mt-2 text-xl font-bold tracking-tight text-base-content">
-              Release this visit time?
+              {appointment.status === 'REJECTED' ? 'Dismiss this rejected visit?' : 'Release this visit time?'}
             </h2>
           </div>
           <button
@@ -657,7 +707,9 @@ function CancelModal({
         </div>
 
         <p className="mt-4 text-sm leading-6 text-base-content/50">
-          This appointment will be marked as cancelled and the time slot released for others.
+          {appointment.status === 'REJECTED' 
+            ? 'This appointment will be marked as cancelled and moved to your history.' 
+            : 'This appointment will be marked as cancelled and the time slot released for others.'}
         </p>
 
         <div className="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
@@ -667,7 +719,7 @@ function CancelModal({
             disabled={isCancelling}
             className="rounded-lg border border-base-200 px-4 py-2.5 text-xs font-bold uppercase tracking-[0.12em] text-base-content/60 transition-all hover:bg-base-100 hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Keep Visit
+            {appointment.status === 'REJECTED' ? 'Keep' : 'Keep Visit'}
           </button>
           <button
             type="button"
@@ -678,10 +730,10 @@ function CancelModal({
             {isCancelling ? (
               <>
                 <span className="loading loading-spinner loading-xs mr-1.5" />
-                Cancelling...
+                {appointment.status === 'REJECTED' ? 'Dismissing...' : 'Cancelling...'}
               </>
             ) : (
-              'Confirm Cancel'
+              appointment.status === 'REJECTED' ? 'Confirm Dismiss' : 'Confirm Cancel'
             )}
           </button>
         </div>

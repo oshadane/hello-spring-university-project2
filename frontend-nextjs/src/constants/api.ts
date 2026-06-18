@@ -7,6 +7,8 @@ export const API_ROUTES = {
   CATEGORIES: '/categories',
   ADMIN_PRODUCTS: '/admin/products',
   ADMIN_CATEGORIES: '/admin/categories',
+  ADMIN_APPOINTMENT_SLOTS: '/admin/appointment-slots',
+  ADMIN_APPOINTMENTS: '/admin/appointments',
   SHOP_STATUS: '/shop/status',
   DASHBOARD_SUMMARY: '/admin/dashboard/summary',
   FAVORITES: '/favorites',

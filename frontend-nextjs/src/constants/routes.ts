@@ -11,6 +11,7 @@ export const ROUTES = {
   IMAGE_SEARCH: '/image-search',
   ACCOUNT: '/account',
   ADMIN_DASHBOARD: '/admin/dashboard',
+  ADMIN_APPOINTMENTS: '/admin/appointments',
   ADMIN_INVENTORY: '/admin/inventory',
   STOCK_PRODUCTS: '/stock-manager/products',
   STOCK_INVENTORY: '/stock-manager/inventory',

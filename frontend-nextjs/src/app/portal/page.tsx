@@ -72,12 +72,14 @@ function StockBadge({ quantity }: { quantity: number }) {
 
 function AppointmentStatusBadge({ status }: { status: string }) {
   const config: Record<string, { bg: string; text: string; dot: string; label: string }> = {
-    BOOKED: { bg: 'bg-blue-50', text: 'text-blue-600', dot: 'bg-blue-400', label: 'Booked' },
+    PENDING: { bg: 'bg-amber-50', text: 'text-amber-600', dot: 'bg-amber-400', label: 'Pending' },
+    CONFIRMED: { bg: 'bg-green-50', text: 'text-green-600', dot: 'bg-green-400', label: 'Confirmed by shop' },
+    REJECTED: { bg: 'bg-red-50', text: 'text-red-500', dot: 'bg-red-400', label: 'Rejected by shop' },
     COMPLETED: { bg: 'bg-emerald-50', text: 'text-emerald-600', dot: 'bg-emerald-400', label: 'Completed' },
     CANCELLED: { bg: 'bg-gray-100', text: 'text-gray-500', dot: 'bg-gray-400', label: 'Cancelled' },
     NO_SHOW: { bg: 'bg-red-50', text: 'text-red-500', dot: 'bg-red-400', label: 'No Show' },
   };
-  const c = config[status] || config.BOOKED;
+  const c = config[status] || config.PENDING;
   return (
     <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider ${c.bg} ${c.text} border border-current/10`}>
       <span className={`w-1.5 h-1.5 rounded-full ${c.dot}`} />
@@ -236,8 +238,8 @@ function CustomerPortalContent() {
     router.push(ROUTES.HOME);
   };
 
-  const upcomingAppointments = appointments.filter((a) => a.status === 'BOOKED');
-  const pastAppointments = appointments.filter((a) => a.status !== 'BOOKED');
+  const upcomingAppointments = appointments.filter((a) => a.status === 'PENDING' || a.status === 'CONFIRMED');
+  const pastAppointments = appointments.filter((a) => a.status !== 'PENDING' && a.status !== 'CONFIRMED');
   const firstName = user?.fullName?.split(' ')[0] || 'there';
 
   return (
@@ -571,7 +573,7 @@ function AppointmentCard({
       </div>
 
       {/* Actions */}
-      {!isPast && appointment.status === 'BOOKED' && onCancel && (
+      {!isPast && (appointment.status === 'PENDING' || appointment.status === 'CONFIRMED') && onCancel && (
         <button
           onClick={onCancel}
           className="shrink-0 text-xs font-semibold text-red-400 hover:text-red-600 transition-colors px-3 py-1.5 rounded-lg hover:bg-red-50"

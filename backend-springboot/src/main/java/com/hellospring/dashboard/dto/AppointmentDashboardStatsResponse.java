@@ -2,7 +2,9 @@ package com.hellospring.dashboard.dto;
 
 public record AppointmentDashboardStatsResponse(
         long totalAppointments,
-        long bookedAppointments,
+        long pendingAppointments,
+        long confirmedAppointments,
+        long rejectedAppointments,
         long cancelledAppointments,
         long completedAppointments,
         long noShowAppointments,

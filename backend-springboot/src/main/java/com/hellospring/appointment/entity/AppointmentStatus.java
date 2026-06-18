@@ -1,7 +1,9 @@
 package com.hellospring.appointment.entity;
 
 public enum AppointmentStatus {
-    BOOKED,
+    PENDING,
+    CONFIRMED,
+    REJECTED,
     CANCELLED,
     COMPLETED,
     NO_SHOW

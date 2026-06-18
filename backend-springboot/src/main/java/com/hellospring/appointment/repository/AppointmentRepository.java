@@ -4,6 +4,7 @@ import com.hellospring.appointment.entity.Appointment;
 import com.hellospring.appointment.entity.AppointmentStatus;
 import jakarta.persistence.LockModeType;
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -23,11 +24,14 @@ public interface AppointmentRepository extends JpaRepository<Appointment, UUID> 
 
     Page<Appointment> findByCustomerId(UUID customerId, Pageable pageable);
 
+    Page<Appointment> findAllByOrderByAppointmentDateDescStartTimeDesc(Pageable pageable);
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Appointment> findByIdAndCustomerId(UUID id, UUID customerId);
 
-    boolean existsByCustomerIdAndAppointmentDateAndStatus(
+    boolean existsByCustomerIdAndAppointmentDateAndStatusIn(
             UUID customerId,
             LocalDate appointmentDate,
-            AppointmentStatus status);
+            Collection<AppointmentStatus> statuses);
 }
+

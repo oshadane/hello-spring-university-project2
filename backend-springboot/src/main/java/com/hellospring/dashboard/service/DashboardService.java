@@ -132,16 +132,23 @@ public class DashboardService {
     }
 
     private AppointmentDashboardStatsResponse getAppointmentStats(LocalDate today) {
+        long pendingCount = appointmentRepository.countByStatus(AppointmentStatus.PENDING);
+        long confirmedCount = appointmentRepository.countByStatus(AppointmentStatus.CONFIRMED);
+        long upcomingPending = appointmentRepository.countByAppointmentDateGreaterThanEqualAndStatus(
+                today, AppointmentStatus.PENDING);
+        long upcomingConfirmed = appointmentRepository.countByAppointmentDateGreaterThanEqualAndStatus(
+                today, AppointmentStatus.CONFIRMED);
+
         return new AppointmentDashboardStatsResponse(
                 appointmentRepository.count(),
-                appointmentRepository.countByStatus(AppointmentStatus.BOOKED),
+                pendingCount,
+                confirmedCount,
+                appointmentRepository.countByStatus(AppointmentStatus.REJECTED),
                 appointmentRepository.countByStatus(AppointmentStatus.CANCELLED),
                 appointmentRepository.countByStatus(AppointmentStatus.COMPLETED),
                 appointmentRepository.countByStatus(AppointmentStatus.NO_SHOW),
                 appointmentRepository.countByAppointmentDate(today),
-                appointmentRepository.countByAppointmentDateGreaterThanEqualAndStatus(
-                        today,
-                        AppointmentStatus.BOOKED),
+                upcomingPending + upcomingConfirmed,
                 appointmentSlotRepository.countAvailableSlotsByDate(today));
     }
 
