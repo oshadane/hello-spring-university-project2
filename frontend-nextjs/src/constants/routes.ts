@@ -5,7 +5,8 @@ export const ROUTES = {
   PRODUCTS: '/products',
   CUSTOMER_PORTAL: '/portal',
   FAVORITES: '/favorites',
-  APPOINTMENTS: '/portal',
+  APPOINTMENTS: '/appointments',
+  APPOINTMENT_BOOK: '/appointments/book',
   ADMIN_DASHBOARD: '/admin/dashboard',
   STOCK_PRODUCTS: '/stock-manager/products',
 } as const;

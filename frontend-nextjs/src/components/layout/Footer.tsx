@@ -23,7 +23,7 @@ const ACCOUNT_LINKS = [
   { label: 'Sign In', href: ROUTES.LOGIN },
   { label: 'Register', href: ROUTES.REGISTER },
   { label: 'Customer Portal', href: ROUTES.CUSTOMER_PORTAL },
-  { label: 'My Appointments', href: ROUTES.CUSTOMER_PORTAL },
+  { label: 'My Appointments', href: ROUTES.APPOINTMENTS },
 ];
 
 export const Footer = () => {
