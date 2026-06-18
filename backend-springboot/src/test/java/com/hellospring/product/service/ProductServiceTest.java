@@ -174,6 +174,27 @@ class ProductServiceTest {
     }
 
     @Test
+    void getAdminProductsCanFilterDeactivatedProducts() {
+        PageRequest pageable = PageRequest.of(0, 10);
+        Product product = Product.builder()
+                .id(UUID.randomUUID())
+                .name("Archived dress")
+                .basePrice(BigDecimal.ONE)
+                .status(ProductStatus.DEACTIVATED)
+                .isActive(false)
+                .build();
+        when(productRepository.findByStatus(ProductStatus.DEACTIVATED, pageable))
+                .thenReturn(new PageImpl<>(List.of(product)));
+
+        Page<ProductResponse> result =
+                productService.getAdminProducts(null, ProductStatus.DEACTIVATED, null, pageable);
+
+        assertThat(result).hasSize(1);
+        assertThat(result.getContent().get(0).status()).isEqualTo(ProductStatus.DEACTIVATED);
+        verify(productRepository).findByStatus(ProductStatus.DEACTIVATED, pageable);
+    }
+
+    @Test
     void deactivateProductSoftDeletesProductAndVariants() {
         UUID productId = UUID.randomUUID();
         ProductVariant variant = ProductVariant.builder().isActive(true).build();
@@ -194,5 +215,29 @@ class ProductServiceTest {
         assertThat(product.getIsActive()).isFalse();
         assertThat(variant.getIsActive()).isFalse();
         verify(productRepository).save(product);
+    }
+
+    @Test
+    void reactivateProductRestoresProductAndVariants() {
+        UUID productId = UUID.randomUUID();
+        ProductVariant variant = ProductVariant.builder().isActive(false).build();
+        Product product = Product.builder()
+                .id(productId)
+                .name("Dress")
+                .basePrice(BigDecimal.ONE)
+                .status(ProductStatus.DEACTIVATED)
+                .isActive(false)
+                .variants(List.of(variant))
+                .build();
+
+        when(productRepository.findById(productId)).thenReturn(Optional.of(product));
+        when(productRepository.saveAndFlush(product)).thenReturn(product);
+
+        ProductResponse response = productService.reactivateProduct(productId);
+
+        assertThat(response.status()).isEqualTo(ProductStatus.ACTIVE);
+        assertThat(product.getStatus()).isEqualTo(ProductStatus.ACTIVE);
+        assertThat(product.getIsActive()).isTrue();
+        assertThat(variant.getIsActive()).isTrue();
     }
 }

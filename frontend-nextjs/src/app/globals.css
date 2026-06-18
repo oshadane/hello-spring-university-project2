@@ -355,3 +355,31 @@ body {
 .img-search-result-card:nth-child(7) { animation-delay: 0.47s; }
 .img-search-result-card:nth-child(8) { animation-delay: 0.54s; }
 
+/* Admin product forms */
+
+.admin-input {
+  width: 100%;
+  min-height: 2.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #dfe3d8;
+  background: #f8f9f5;
+  padding: 0.7rem 0.85rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #30352e;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-input:focus {
+  border-color: var(--spring-green);
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgba(152, 171, 134, 0.15);
+}
+
+.admin-input:disabled {
+  cursor: not-allowed;
+  color: #8e9687;
+  background: #eef0ea;
+}
+

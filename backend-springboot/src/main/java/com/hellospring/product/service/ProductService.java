@@ -100,6 +100,38 @@ public class ProductService {
     }
 
     @Transactional(readOnly = true)
+    public Page<ProductResponse> getAdminProducts(
+            UUID categoryId,
+            ProductStatus status,
+            String keyword,
+            Pageable pageable) {
+        String normalizedKeyword = StringUtils.hasText(keyword) ? keyword.trim() : null;
+        Page<Product> products;
+
+        if (categoryId != null && status != null && normalizedKeyword != null) {
+            products = productRepository.findByCategoryIdAndStatusAndNameContainingIgnoreCase(
+                    categoryId, status, normalizedKeyword, pageable);
+        } else if (categoryId != null && status != null) {
+            products = productRepository.findByCategoryIdAndStatus(categoryId, status, pageable);
+        } else if (categoryId != null && normalizedKeyword != null) {
+            products = productRepository.findByCategoryIdAndNameContainingIgnoreCase(
+                    categoryId, normalizedKeyword, pageable);
+        } else if (status != null && normalizedKeyword != null) {
+            products = productRepository.findByStatusAndNameContainingIgnoreCase(status, normalizedKeyword, pageable);
+        } else if (categoryId != null) {
+            products = productRepository.findByCategoryId(categoryId, pageable);
+        } else if (status != null) {
+            products = productRepository.findByStatus(status, pageable);
+        } else if (normalizedKeyword != null) {
+            products = productRepository.findByNameContainingIgnoreCase(normalizedKeyword, pageable);
+        } else {
+            products = productRepository.findAll(pageable);
+        }
+
+        return products.map(productMapper::toProductResponse);
+    }
+
+    @Transactional(readOnly = true)
     public ProductResponse getProductById(UUID productId) {
         Product product = findProduct(productId);
         if (!isPubliclyVisible(product)) {
@@ -167,6 +199,16 @@ public class ProductService {
         product.setIsActive(Boolean.FALSE);
         product.getVariants().forEach(variant -> variant.setIsActive(Boolean.FALSE));
         productRepository.save(product);
+    }
+
+    @Transactional
+    public ProductResponse reactivateProduct(UUID productId) {
+        Product product = findProduct(productId);
+        product.setStatus(ProductStatus.ACTIVE);
+        product.setIsActive(Boolean.TRUE);
+        product.getVariants().forEach(variant -> variant.setIsActive(Boolean.TRUE));
+
+        return productMapper.toProductResponse(productRepository.saveAndFlush(product));
     }
 
     private Category findCategory(UUID categoryId) {

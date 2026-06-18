@@ -6,6 +6,7 @@ import com.hellospring.product.dto.CategoryResponse;
 import com.hellospring.product.dto.CreateProductRequest;
 import com.hellospring.product.dto.ProductResponse;
 import com.hellospring.product.dto.UpdateProductRequest;
+import com.hellospring.product.entity.ProductStatus;
 import com.hellospring.product.service.ProductService;
 import jakarta.validation.Valid;
 import java.util.List;
@@ -65,6 +66,18 @@ public class ProductController {
                 .body(ApiResponse.success("Product created successfully", productService.createProduct(request)));
     }
 
+    @GetMapping("/admin/products")
+    @PreAuthorize("hasAnyRole('OWNER', 'STOCK_MANAGER')")
+    public ResponseEntity<ApiResponse<Page<ProductResponse>>> getAdminProducts(
+            @RequestParam(required = false) UUID categoryId,
+            @RequestParam(required = false) ProductStatus status,
+            @RequestParam(required = false) String keyword,
+            Pageable pageable) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Products retrieved successfully",
+                productService.getAdminProducts(categoryId, status, keyword, pageable)));
+    }
+
     @PutMapping("/admin/products/{productId}")
     @PreAuthorize("hasAnyRole('OWNER', 'STOCK_MANAGER')")
     public ResponseEntity<ApiResponse<ProductResponse>> updateProduct(
@@ -80,6 +93,14 @@ public class ProductController {
     public ResponseEntity<ApiResponse<Void>> deactivateProduct(@PathVariable UUID productId) {
         productService.deactivateProduct(productId);
         return ResponseEntity.ok(ApiResponse.success("Product deactivated successfully"));
+    }
+
+    @PostMapping("/admin/products/{productId}/reactivate")
+    @PreAuthorize("hasAnyRole('OWNER', 'STOCK_MANAGER')")
+    public ResponseEntity<ApiResponse<ProductResponse>> reactivateProduct(@PathVariable UUID productId) {
+        return ResponseEntity.ok(ApiResponse.success(
+                "Product reactivated successfully",
+                productService.reactivateProduct(productId)));
     }
 
     @PostMapping("/admin/categories")

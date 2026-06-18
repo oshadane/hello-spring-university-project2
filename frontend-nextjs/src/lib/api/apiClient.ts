@@ -1,5 +1,7 @@
-import { getAccessToken } from '../auth/authStorage';
+import { clearAuthTokens, getAccessToken, getRefreshToken, setAuthTokens } from '../auth/authStorage';
+import { API_ROUTES } from '@/constants/api';
 import { ApiErrorResponse } from '@/types/api';
+import { AuthResponse } from '@/types/auth';
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://localhost:8080/api';
 
@@ -17,7 +19,8 @@ class ApiClientError extends Error {
 
 async function request<TResponse>(
   endpoint: string,
-  options: RequestInit = {}
+  options: RequestInit = {},
+  retryOnUnauthorized = true
 ): Promise<TResponse> {
   const url = `${API_BASE_URL}${endpoint}`;
   const headers = new Headers(options.headers);
@@ -48,6 +51,14 @@ async function request<TResponse>(
   }
 
   if (!response.ok) {
+    if (response.status === 401 && retryOnUnauthorized && shouldAttemptTokenRefresh(endpoint)) {
+      const refreshed = await refreshAccessToken();
+
+      if (refreshed) {
+        return request<TResponse>(endpoint, options, false);
+      }
+    }
+
     const errorMsg = (responseData as { message?: string })?.message || 'An error occurred during the request';
     throw new ApiClientError(
       errorMsg,
@@ -57,6 +68,67 @@ async function request<TResponse>(
   }
 
   return responseData as TResponse;
+}
+
+async function refreshAccessToken(): Promise<boolean> {
+  const refreshToken = getRefreshToken();
+
+  if (!refreshToken) {
+    clearStoredAuth();
+    return false;
+  }
+
+  try {
+    const response = await fetch(`${API_BASE_URL}${API_ROUTES.AUTH_REFRESH}`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ refreshToken }),
+    });
+
+    const contentType = response.headers.get('content-type');
+    const responseData = contentType?.includes('application/json') ? await response.json() : null;
+
+    if (!response.ok) {
+      clearStoredAuth();
+      return false;
+    }
+
+    const authData = (responseData as { data?: AuthResponse })?.data;
+    if (!authData?.accessToken) {
+      clearStoredAuth();
+      return false;
+    }
+
+    setAuthTokens(authData.accessToken, authData.refreshToken);
+    notifyAuthChange();
+    return true;
+  } catch {
+    clearStoredAuth();
+    return false;
+  }
+}
+
+function shouldAttemptTokenRefresh(endpoint: string): boolean {
+  const authEndpoints: string[] = [
+    API_ROUTES.AUTH_LOGIN,
+    API_ROUTES.AUTH_REGISTER,
+    API_ROUTES.AUTH_REFRESH,
+  ];
+
+  return !authEndpoints.includes(endpoint);
+}
+
+function clearStoredAuth(): void {
+  clearAuthTokens();
+  notifyAuthChange();
+}
+
+function notifyAuthChange(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event('auth-change'));
+  }
 }
 
 export async function apiGet<TResponse>(path: string, options?: RequestInit): Promise<TResponse> {

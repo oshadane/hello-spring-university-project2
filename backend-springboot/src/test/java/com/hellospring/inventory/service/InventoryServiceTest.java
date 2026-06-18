@@ -14,6 +14,8 @@ import com.hellospring.inventory.dto.AdjustStockRequest;
 import com.hellospring.inventory.dto.MarkDamagedRequest;
 import com.hellospring.inventory.dto.StockInRequest;
 import com.hellospring.inventory.dto.StockMovementResponse;
+import com.hellospring.inventory.dto.UpdateVariantQuantitiesRequest;
+import com.hellospring.inventory.dto.VariantQuantitiesResponse;
 import com.hellospring.inventory.entity.StockMovement;
 import com.hellospring.inventory.entity.StockMovementType;
 import com.hellospring.inventory.mapper.InventoryMapper;
@@ -134,6 +136,70 @@ class InventoryServiceTest {
                 inventoryService.adjustStock(new AdjustStockRequest(variantId, 5, "Stock count")))
                 .isInstanceOf(BadRequestException.class)
                 .hasMessage("No stock change detected");
+
+        verify(stockMovementRepository, never()).saveAndFlush(any(StockMovement.class));
+    }
+
+    @Test
+    void updateVariantQuantitiesSetsAllQuantityColumnsAndRecordsAdjustment() {
+        UUID variantId = UUID.randomUUID();
+        UUID userId = UUID.randomUUID();
+        ProductVariant variant = variant(variantId, 8, 1);
+        variant.setReservedQuantity(2);
+        variant.setLowStockThreshold(3);
+        authenticate(userId);
+        when(productVariantRepository.findByIdForUpdate(variantId)).thenReturn(Optional.of(variant));
+
+        VariantQuantitiesResponse response = inventoryService.updateVariantQuantities(
+                new UpdateVariantQuantitiesRequest(variantId, 10, 4, 1, 5, "Full stock count"));
+
+        assertThat(response.availableQuantity()).isEqualTo(10);
+        assertThat(response.damagedQuantity()).isEqualTo(4);
+        assertThat(response.reservedQuantity()).isEqualTo(1);
+        assertThat(response.lowStockThreshold()).isEqualTo(5);
+        assertThat(variant.getAvailableQuantity()).isEqualTo(10);
+        assertThat(variant.getDamagedQuantity()).isEqualTo(4);
+        assertThat(variant.getReservedQuantity()).isEqualTo(1);
+        assertThat(variant.getLowStockThreshold()).isEqualTo(5);
+
+        ArgumentCaptor<StockMovement> movementCaptor = ArgumentCaptor.forClass(StockMovement.class);
+        verify(stockMovementRepository).saveAndFlush(movementCaptor.capture());
+        StockMovement movement = movementCaptor.getValue();
+        assertThat(movement.getMovementType()).isEqualTo(StockMovementType.ADJUSTMENT);
+        assertThat(movement.getQuantity()).isEqualTo(6);
+        assertThat(movement.getReason()).isEqualTo("Full stock count");
+        assertThat(movement.getPerformedBy()).isEqualTo(userId);
+    }
+
+    @Test
+    void updateVariantQuantitiesAllowsThresholdOnlyChangeWithoutStockMovement() {
+        UUID variantId = UUID.randomUUID();
+        ProductVariant variant = variant(variantId, 8, 1);
+        variant.setReservedQuantity(2);
+        variant.setLowStockThreshold(3);
+        when(productVariantRepository.findByIdForUpdate(variantId)).thenReturn(Optional.of(variant));
+
+        VariantQuantitiesResponse response = inventoryService.updateVariantQuantities(
+                new UpdateVariantQuantitiesRequest(variantId, 8, 1, 2, 6, "Threshold correction"));
+
+        assertThat(response.lowStockThreshold()).isEqualTo(6);
+        assertThat(variant.getLowStockThreshold()).isEqualTo(6);
+        verify(productVariantRepository).save(variant);
+        verify(stockMovementRepository, never()).saveAndFlush(any(StockMovement.class));
+    }
+
+    @Test
+    void updateVariantQuantitiesRejectsNoChange() {
+        UUID variantId = UUID.randomUUID();
+        ProductVariant variant = variant(variantId, 8, 1);
+        variant.setReservedQuantity(2);
+        variant.setLowStockThreshold(3);
+        when(productVariantRepository.findByIdForUpdate(variantId)).thenReturn(Optional.of(variant));
+
+        assertThatThrownBy(() -> inventoryService.updateVariantQuantities(
+                new UpdateVariantQuantitiesRequest(variantId, 8, 1, 2, 3, "No change")))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("No quantity change detected");
 
         verify(stockMovementRepository, never()).saveAndFlush(any(StockMovement.class));
     }
