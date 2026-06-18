@@ -3,8 +3,9 @@ export const ROUTES = {
   LOGIN: '/login',
   REGISTER: '/register',
   PRODUCTS: '/products',
-  FAVORITES: '/favorites',
-  APPOINTMENTS: '/appointments',
+  CUSTOMER_PORTAL: '/portal',
+  FAVORITES: '/portal',
+  APPOINTMENTS: '/portal',
   ADMIN_DASHBOARD: '/admin/dashboard',
   STOCK_PRODUCTS: '/stock-manager/products',
 } as const;

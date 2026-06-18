@@ -3,11 +3,13 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/services/authService';
+import { useAuthContext } from '@/context/AuthContext';
 import { ROUTES } from '@/constants/routes';
 import Link from 'next/link';
 
 export const RegisterForm = () => {
   const router = useRouter();
+  const { refreshUser } = useAuthContext();
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -42,6 +44,9 @@ export const RegisterForm = () => {
       
       if (response.success) {
         if (response.data && response.data.accessToken) {
+          // Registration returned tokens — auto-logged in
+          // Refresh the AuthContext so it picks up the new user
+          await refreshUser();
           router.push(ROUTES.PRODUCTS);
         } else {
           router.push(ROUTES.LOGIN + '?registered=true');
