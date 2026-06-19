@@ -33,6 +33,11 @@ public interface NotificationLogRepository extends JpaRepository<NotificationLog
 
     Page<NotificationLog> findByAppointmentId(UUID appointmentId, Pageable pageable);
 
+    List<NotificationLog> findByAppointmentIdAndStatusAndNotificationTypeIn(
+            UUID appointmentId,
+            NotificationStatus status,
+            List<NotificationType> notificationTypes);
+
     List<NotificationLog> findByStatusAndScheduledForLessThanEqual(
             NotificationStatus status,
             LocalDateTime scheduledFor);

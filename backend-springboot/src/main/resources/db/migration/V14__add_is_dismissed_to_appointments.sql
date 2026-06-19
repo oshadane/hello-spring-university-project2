@@ -1,0 +1,2 @@
+ALTER TABLE appointments
+ADD COLUMN is_dismissed BOOLEAN NOT NULL DEFAULT FALSE;

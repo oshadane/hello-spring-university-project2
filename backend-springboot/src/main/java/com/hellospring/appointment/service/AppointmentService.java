@@ -159,6 +159,7 @@ public class AppointmentService {
         }
 
         appointment.setStatus(AppointmentStatus.CANCELLED);
+        notificationService.skipPendingAppointmentReminders(appointment.getId());
         return appointmentMapper.toAppointmentResponse(appointmentRepository.saveAndFlush(appointment));
     }
 
@@ -224,6 +225,9 @@ public class AppointmentService {
         }
         
         appointment.setStatus(targetStatus);
+        if (shouldSkipPendingReminders(targetStatus)) {
+            notificationService.skipPendingAppointmentReminders(appointment.getId());
+        }
         return appointmentMapper.toAdminAppointmentResponse(appointmentRepository.saveAndFlush(appointment));
     }
 
@@ -254,6 +258,13 @@ public class AppointmentService {
                 appointmentSlotRepository.save(lockedSlot);
             }
         }
+    }
+
+    private boolean shouldSkipPendingReminders(AppointmentStatus status) {
+        return status == AppointmentStatus.COMPLETED
+                || status == AppointmentStatus.CANCELLED
+                || status == AppointmentStatus.REJECTED
+                || status == AppointmentStatus.NO_SHOW;
     }
 
     private AppointmentFavoriteSnapshot createSnapshot(ProductVariant variant) {
