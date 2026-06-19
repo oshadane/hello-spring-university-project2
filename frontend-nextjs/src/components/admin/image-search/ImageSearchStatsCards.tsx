@@ -1,5 +1,5 @@
 import React from 'react';
-import { AlertTriangle, CheckCircle2, ImageIcon, type LucideIcon, ScanSearch } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, type LucideIcon, ScanSearch } from 'lucide-react';
 
 interface ImageSearchStatsCardsProps {
   total: number;

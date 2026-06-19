@@ -11,6 +11,7 @@ import { ChatMessageBubble } from '@/components/chatbot/ChatMessageBubble';
 import { ChatSidebar } from '@/components/chatbot/ChatSidebar';
 import { TypingIndicator } from '@/components/chatbot/TypingIndicator';
 import { LoadingState } from '@/components/feedback/LoadingState';
+import { CustomerPortalSidebar } from '@/components/layout/CustomerPortalSidebar';
 import { chatbotService } from '@/services/chatbotService';
 import { useAuth } from '@/hooks/useAuth';
 import { ROUTES } from '@/constants/routes';
@@ -335,6 +336,11 @@ export default function AssistantPage() {
     <div className="min-h-screen bg-[#f5f6f2]">
       <Navbar />
       <main className="flex h-[calc(100vh-4rem)] w-full flex-col overflow-hidden bg-[#f8f9f6] lg:flex-row shrink-0">
+        {isCustomer && (
+          <div className="hidden xl:block h-full overflow-y-auto bg-white border-r border-base-200 shrink-0 px-6 py-8">
+            <CustomerPortalSidebar />
+          </div>
+        )}
         <ChatSidebar
           conversations={visibleConversations}
           activeConversationId={activeConversationId}
