@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bot, MessageSquare, User } from 'lucide-react';
+import { Bot, Lock, MessageSquare, User } from 'lucide-react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { ChatConversation, ChatMessage } from '@/types/chatbot';
 import {
@@ -14,24 +14,46 @@ interface ChatbotMessagePanelProps {
   conversation: ChatConversation | null;
   messages: ChatMessage[];
   isLoading: boolean;
+  isClosing: boolean;
   error: string | null;
+  onCloseConversation: () => void;
 }
 
 export function ChatbotMessagePanel({
   conversation,
   messages,
   isLoading,
+  isClosing,
   error,
+  onCloseConversation,
 }: ChatbotMessagePanelProps) {
   return (
     <section className="rounded-xl border border-[#d9ddd1] bg-white shadow-sm">
-      <div className="border-b border-[#edf0e8] px-5 py-4">
-        <h2 className="text-lg font-bold text-[#20251f]">Conversation Messages</h2>
-        <p className="mt-1 text-xs font-medium text-[#8e9687]">
-          {conversation
-            ? `${getConversationIdentity(conversation)} - ${shortId(conversation.id)} - updated ${formatShortDateTime(conversation.updatedAt)}`
-            : 'Select a conversation to review its messages'}
-        </p>
+      <div className="flex flex-col gap-3 border-b border-[#edf0e8] px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h2 className="text-lg font-bold text-[#20251f]">Conversation Messages</h2>
+          <p className="mt-1 text-xs font-medium text-[#8e9687]">
+            {conversation
+              ? `${getConversationIdentity(conversation)} - ${shortId(conversation.id)} - updated ${formatShortDateTime(conversation.updatedAt)}`
+              : 'Select a conversation to review its messages'}
+          </p>
+        </div>
+
+        {conversation && (
+          <button
+            type="button"
+            onClick={onCloseConversation}
+            disabled={conversation.status === 'CLOSED' || isClosing}
+            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-[#d9ddd1] bg-white px-4 text-sm font-bold text-[#596052] transition hover:border-[#8f4037] hover:text-[#8f4037] disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Lock className="h-4 w-4" />
+            {conversation.status === 'CLOSED'
+              ? 'Closed'
+              : isClosing
+                ? 'Closing...'
+                : 'Close Conversation'}
+          </button>
+        )}
       </div>
 
       {isLoading ? (

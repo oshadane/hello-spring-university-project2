@@ -234,7 +234,54 @@ class ChatbotServiceTest {
         assertThatThrownBy(() -> chatbotService.sendMessage(
                 new ChatRequest(conversationId, "guest-001", "Hello")))
                 .isInstanceOf(BadRequestException.class)
-                .hasMessage("Chat conversation is closed");
+                .hasMessage("Chat conversation is closed by system. Use a new chat.");
+    }
+
+    @Test
+    void adminCanCloseActiveConversation() {
+        UUID conversationId = UUID.randomUUID();
+        ChatConversation conversation = conversation(conversationId, null, "guest-001");
+        when(chatConversationRepository.findById(conversationId)).thenReturn(Optional.of(conversation));
+        when(chatConversationRepository.save(conversation)).thenAnswer(invocation -> invocation.getArgument(0));
+
+        ChatConversationResponse response = chatbotService.closeAdminConversation(conversationId);
+
+        assertThat(response.status()).isEqualTo(ChatConversationStatus.CLOSED);
+        assertThat(conversation.getStatus()).isEqualTo(ChatConversationStatus.CLOSED);
+        verify(chatConversationRepository).save(conversation);
+    }
+
+    @Test
+    void adminCloseIsIdempotentForAlreadyClosedConversation() {
+        UUID conversationId = UUID.randomUUID();
+        ChatConversation conversation = conversation(conversationId, null, "guest-001");
+        conversation.setStatus(ChatConversationStatus.CLOSED);
+        when(chatConversationRepository.findById(conversationId)).thenReturn(Optional.of(conversation));
+
+        ChatConversationResponse response = chatbotService.closeAdminConversation(conversationId);
+
+        assertThat(response.status()).isEqualTo(ChatConversationStatus.CLOSED);
+        verify(chatConversationRepository, never()).save(any(ChatConversation.class));
+    }
+
+    @Test
+    void autoCloseDelegatesInactiveCutoffToRepository() {
+        LocalDateTime cutoff = LocalDateTime.now().minusHours(24);
+        when(chatConversationRepository.closeInactiveConversations(
+                any(ChatConversationStatus.class),
+                any(ChatConversationStatus.class),
+                any(LocalDateTime.class),
+                any(LocalDateTime.class)))
+                .thenReturn(3);
+
+        int closedCount = chatbotService.closeInactiveConversations(cutoff);
+
+        assertThat(closedCount).isEqualTo(3);
+        verify(chatConversationRepository).closeInactiveConversations(
+                org.mockito.ArgumentMatchers.eq(ChatConversationStatus.ACTIVE),
+                org.mockito.ArgumentMatchers.eq(ChatConversationStatus.CLOSED),
+                org.mockito.ArgumentMatchers.eq(cutoff),
+                any(LocalDateTime.class));
     }
 
     private User authenticate(Role role) {

@@ -59,7 +59,7 @@ public class ChatbotService {
                 : getAccessibleConversation(request.conversationId(), currentUser, request.guestSessionId());
 
         if (conversation.getStatus() == ChatConversationStatus.CLOSED) {
-            throw new BadRequestException("Chat conversation is closed");
+            throw new BadRequestException("Chat conversation is closed by system. Use a new chat.");
         }
 
         String userText = request.message().trim();
@@ -114,6 +114,29 @@ public class ChatbotService {
         return chatMessageRepository.findByConversationIdOrderByCreatedAtAsc(conversation.getId()).stream()
                 .map(chatbotMapper::toMessageResponse)
                 .toList();
+    }
+
+    @Transactional
+    public ChatConversationResponse closeAdminConversation(UUID conversationId) {
+        ChatConversation conversation = chatConversationRepository.findById(conversationId)
+                .orElseThrow(() -> new ResourceNotFoundException(CONVERSATION_NOT_FOUND_MESSAGE));
+
+        if (conversation.getStatus() == ChatConversationStatus.CLOSED) {
+            return chatbotMapper.toConversationResponse(conversation);
+        }
+
+        conversation.setStatus(ChatConversationStatus.CLOSED);
+        conversation.setUpdatedAt(LocalDateTime.now());
+        return chatbotMapper.toConversationResponse(chatConversationRepository.save(conversation));
+    }
+
+    @Transactional
+    public int closeInactiveConversations(LocalDateTime cutoff) {
+        return chatConversationRepository.closeInactiveConversations(
+                ChatConversationStatus.ACTIVE,
+                ChatConversationStatus.CLOSED,
+                cutoff,
+                LocalDateTime.now());
     }
 
     private ChatConversation createConversation(User currentUser, String guestSessionId) {

@@ -10,6 +10,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.hellospring.chatbot.dto.ChatResponse;
+import com.hellospring.chatbot.dto.ChatConversationResponse;
+import com.hellospring.chatbot.entity.ChatConversationStatus;
 import com.hellospring.chatbot.service.ChatbotService;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -159,5 +161,31 @@ class ChatbotControllerSecurityTest {
         mockMvc.perform(get("/api/admin/chatbot/conversations/{conversationId}/messages", conversationId))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.success").value(true));
+    }
+
+    @Test
+    @WithMockUser(roles = "CUSTOMER")
+    void adminCloseRejectsCustomers() throws Exception {
+        mockMvc.perform(post("/api/admin/chatbot/conversations/{conversationId}/close", UUID.randomUUID()))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(roles = "OWNER")
+    void adminCloseAllowsOwners() throws Exception {
+        UUID conversationId = UUID.randomUUID();
+        when(chatbotService.closeAdminConversation(conversationId))
+                .thenReturn(new ChatConversationResponse(
+                        conversationId,
+                        null,
+                        "guest-001",
+                        ChatConversationStatus.CLOSED,
+                        LocalDateTime.now().minusHours(2),
+                        LocalDateTime.now()));
+
+        mockMvc.perform(post("/api/admin/chatbot/conversations/{conversationId}/close", conversationId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.success").value(true))
+                .andExpect(jsonPath("$.data.status").value("CLOSED"));
     }
 }
