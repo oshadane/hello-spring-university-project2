@@ -41,7 +41,7 @@ class DashboardControllerSecurityTest {
         summaryResponse = new DashboardSummaryResponse(
                 new ProductDashboardStatsResponse(0, 0, 0, 0, 0, 0, 0, 0),
                 new InventoryDashboardStatsResponse(0, 0, 0, 0, 0, 0, 0, 0),
-                new AppointmentDashboardStatsResponse(0, 0, 0, 0, 0, 0, 0, 0),
+                new AppointmentDashboardStatsResponse(0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L, 0L),
                 new NotificationDashboardStatsResponse(0, 0, 0, 0, 0),
                 new AiDashboardStatsResponse(0, 0, 0, 0, 0, 0, 0),
                 new ShopDashboardStatusResponse(false, "Shop status is not available", "09:00", "18:00", "Asia/Colombo"),
