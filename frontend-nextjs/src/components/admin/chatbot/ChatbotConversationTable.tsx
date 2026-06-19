@@ -46,7 +46,7 @@ export function ChatbotConversationTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="min-w-[900px] table-fixed divide-y divide-[#edf0e8]">
+      <table className="mx-auto min-w-[900px] w-full table-fixed divide-y divide-[#edf0e8]">
         <thead>
           <tr className="text-left text-xs font-bold uppercase tracking-wider text-[#8e9687]">
             <th className="w-40 px-4 py-3">Updated</th>
