@@ -143,6 +143,46 @@ public class InventoryService {
                 .orElseThrow(() -> new ResourceNotFoundException(VARIANT_NOT_FOUND_MESSAGE));
     }
 
+    @Transactional
+    public void reserveStock(ProductVariant variant, int quantity, String reason, UUID performedBy) {
+        if (quantity > variant.getAvailableQuantity()) {
+            throw new BadRequestException("Not enough available stock to reserve");
+        }
+        variant.setAvailableQuantity(variant.getAvailableQuantity() - quantity);
+        variant.setReservedQuantity(variant.getReservedQuantity() + quantity);
+        
+        productVariantRepository.save(variant);
+
+        StockMovement movement = StockMovement.builder()
+                .variant(variant)
+                .movementType(StockMovementType.RESERVED)
+                .quantity(quantity)
+                .reason(reason)
+                .performedBy(performedBy)
+                .build();
+        stockMovementRepository.saveAndFlush(movement);
+    }
+
+    @Transactional
+    public void releaseReservedStock(ProductVariant variant, int quantity, String reason, UUID performedBy) {
+        if (quantity > variant.getReservedQuantity()) {
+            throw new BadRequestException("Release quantity exceeds reserved quantity");
+        }
+        variant.setAvailableQuantity(variant.getAvailableQuantity() + quantity);
+        variant.setReservedQuantity(variant.getReservedQuantity() - quantity);
+        
+        productVariantRepository.save(variant);
+
+        StockMovement movement = StockMovement.builder()
+                .variant(variant)
+                .movementType(StockMovementType.RESERVATION_RELEASED)
+                .quantity(quantity)
+                .reason(reason)
+                .performedBy(performedBy)
+                .build();
+        stockMovementRepository.saveAndFlush(movement);
+    }
+
     private StockMovementResponse saveMovement(
             ProductVariant variant,
             StockMovementType movementType,
