@@ -1,3 +1,5 @@
+import { PaginatedResponse } from './api';
+
 export interface ImageSearchProductResult {
   productId: string;
   variantId?: string;
@@ -27,12 +29,27 @@ export interface ImageSearchLog {
   id: string;
   customerId?: string | null;
   guestSessionId?: string | null;
-  originalFilename?: string;
-  contentType?: string;
-  fileSizeBytes?: number;
-  predictedLabel?: string;
-  confidence?: number;
+  originalFilename?: string | null;
+  contentType?: string | null;
+  fileSizeBytes?: number | null;
+  predictedLabel?: string | null;
+  confidence?: number | null;
   status: ImageSearchStatus;
-  errorMessage?: string;
+  errorMessage?: string | null;
   createdAt: string;
 }
+
+export interface AdminImageSearchLogParams {
+  status?: ImageSearchStatus;
+  page?: number;
+  size?: number;
+  sort?: string;
+}
+
+export type ImageSearchLogPage = PaginatedResponse<ImageSearchLog>;
+
+export type ImageSearchLogListData = ImageSearchLogPage | ImageSearchLog[];
+
+export type ImageSearchStatusFilter = 'ALL' | ImageSearchStatus;
+
+export const IMAGE_SEARCH_STATUSES: ImageSearchStatus[] = ['SUCCESS', 'FAILED'];
