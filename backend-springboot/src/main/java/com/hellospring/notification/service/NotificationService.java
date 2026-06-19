@@ -92,6 +92,23 @@ public class NotificationService {
         }
     }
 
+    @Transactional
+    public void skipPendingAppointmentReminders(@NotNull UUID appointmentId) {
+        List<NotificationLog> pendingReminders =
+                notificationLogRepository.findByAppointmentIdAndStatusAndNotificationTypeIn(
+                        appointmentId,
+                        NotificationStatus.PENDING,
+                        List.of(
+                                NotificationType.APPOINTMENT_REMINDER,
+                                NotificationType.STOCK_STATUS_REMINDER));
+
+        for (NotificationLog notificationLog : pendingReminders) {
+            notificationLog.setStatus(NotificationStatus.SKIPPED);
+            notificationLog.setErrorMessage(null);
+            notificationLogRepository.save(notificationLog);
+        }
+    }
+
     @Transactional(readOnly = true)
     public Page<NotificationLogResponse> getNotificationLogs(
             NotificationStatus status,

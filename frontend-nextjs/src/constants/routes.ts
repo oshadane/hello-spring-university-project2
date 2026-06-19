@@ -13,6 +13,7 @@ export const ROUTES = {
   ADMIN_DASHBOARD: '/admin/dashboard',
   ADMIN_APPOINTMENTS: '/admin/appointments',
   ADMIN_INVENTORY: '/admin/inventory',
+  ADMIN_NOTIFICATIONS: '/admin/notifications',
   STOCK_PRODUCTS: '/stock-manager/products',
   STOCK_INVENTORY: '/stock-manager/inventory',
 } as const;

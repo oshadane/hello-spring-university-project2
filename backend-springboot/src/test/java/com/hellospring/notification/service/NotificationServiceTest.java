@@ -205,6 +205,33 @@ class NotificationServiceTest {
         verify(notificationLogRepository).save(valid);
     }
 
+    @Test
+    void skipPendingAppointmentRemindersMarksScheduledRemindersSkipped() {
+        Appointment appointment = appointment();
+        NotificationLog appointmentReminder = notificationLog(
+                appointment,
+                NotificationType.APPOINTMENT_REMINDER,
+                NotificationStatus.PENDING);
+        NotificationLog stockReminder = notificationLog(
+                appointment,
+                NotificationType.STOCK_STATUS_REMINDER,
+                NotificationStatus.PENDING);
+        when(notificationLogRepository.findByAppointmentIdAndStatusAndNotificationTypeIn(
+                appointment.getId(),
+                NotificationStatus.PENDING,
+                List.of(NotificationType.APPOINTMENT_REMINDER, NotificationType.STOCK_STATUS_REMINDER)))
+                .thenReturn(List.of(appointmentReminder, stockReminder));
+
+        notificationService.skipPendingAppointmentReminders(appointment.getId());
+
+        assertThat(appointmentReminder.getStatus()).isEqualTo(NotificationStatus.SKIPPED);
+        assertThat(stockReminder.getStatus()).isEqualTo(NotificationStatus.SKIPPED);
+        assertThat(appointmentReminder.getErrorMessage()).isNull();
+        assertThat(stockReminder.getErrorMessage()).isNull();
+        verify(notificationLogRepository).save(appointmentReminder);
+        verify(notificationLogRepository).save(stockReminder);
+    }
+
     private Appointment appointment() {
         User customer = User.builder()
                 .id(UUID.randomUUID())

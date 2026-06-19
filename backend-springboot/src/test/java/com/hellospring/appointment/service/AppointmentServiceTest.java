@@ -278,6 +278,7 @@ class AppointmentServiceTest {
         assertThat(slot.getBookedCount()).isZero();
         verify(appointmentSlotRepository).save(slot);
         verify(appointmentRepository).saveAndFlush(appointment);
+        verify(notificationService).skipPendingAppointmentReminders(appointment.getId());
         verify(appointmentRepository, never()).delete(any(Appointment.class));
     }
 
@@ -294,6 +295,31 @@ class AppointmentServiceTest {
         assertThat(response.status()).isEqualTo(AppointmentStatus.CANCELLED);
         verify(appointmentSlotRepository, never()).findByIdForUpdate(any(UUID.class));
         verify(appointmentRepository, never()).saveAndFlush(any(Appointment.class));
+        verify(notificationService, never()).skipPendingAppointmentReminders(any(UUID.class));
+    }
+
+    @Test
+    void adminCompletingAppointmentSkipsPendingReminders() {
+        User customer = User.builder()
+                .id(UUID.randomUUID())
+                .email("customer@example.com")
+                .passwordHash("hash")
+                .role(Role.CUSTOMER)
+                .isActive(true)
+                .build();
+        Appointment appointment = appointment(customer, slot(LocalDate.now(), 2, 1));
+        appointment.setStatus(AppointmentStatus.CONFIRMED);
+        authenticate(Role.OWNER);
+        when(appointmentRepository.findById(appointment.getId())).thenReturn(Optional.of(appointment));
+
+        com.hellospring.appointment.dto.AdminAppointmentResponse response =
+                appointmentService.updateAppointmentStatus(
+                        appointment.getId(),
+                        new com.hellospring.appointment.dto.UpdateAppointmentStatusRequest(AppointmentStatus.COMPLETED));
+
+        assertThat(response.status()).isEqualTo(AppointmentStatus.COMPLETED);
+        verify(notificationService).skipPendingAppointmentReminders(appointment.getId());
+        verify(appointmentRepository).saveAndFlush(appointment);
     }
 
     @Test
