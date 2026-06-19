@@ -74,7 +74,6 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/chatbot/conversations/**").hasRole("CUSTOMER")
                         .requestMatchers("/api/image-search/my/logs").hasRole("CUSTOMER")
                         .requestMatchers("/api/admin/**").hasAnyRole("OWNER", "STOCK_MANAGER")
-                        .requestMatchers(HttpMethod.PATCH, "/api/me").hasRole("CUSTOMER")
                         .requestMatchers("/api/me").authenticated()
                         .anyRequest().authenticated())
                 .authenticationProvider(authenticationProvider)

@@ -12,6 +12,7 @@ export const API_ROUTES = {
   ADMIN_NOTIFICATION_LOGS: '/admin/notifications/logs',
   ADMIN_NOTIFICATIONS_PROCESS_DUE: '/admin/notifications/process-due',
   ADMIN_NOTIFICATIONS_APPOINTMENTS: '/admin/notifications/appointments',
+  ADMIN_SHOP_STATUS: '/admin/shop/status',
   SHOP_STATUS: '/shop/status',
   DASHBOARD_SUMMARY: '/admin/dashboard/summary',
   FAVORITES: '/favorites',

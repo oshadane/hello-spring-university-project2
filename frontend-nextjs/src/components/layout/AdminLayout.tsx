@@ -31,6 +31,7 @@ const navItems = [
   { label: 'Appointments', href: ROUTES.ADMIN_APPOINTMENTS, icon: Calendar },
   { label: 'Notifications', href: ROUTES.ADMIN_NOTIFICATIONS, icon: Bell },
   { label: 'Customers', icon: Users },
+  { label: 'Settings', href: ROUTES.ADMIN_SETTINGS, icon: Settings },
 ];
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
@@ -90,13 +91,6 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ children }) => {
         </nav>
 
         <div className="space-y-2 px-4 py-6">
-          <span
-            className="flex h-10 w-full cursor-not-allowed items-center gap-3 rounded-lg px-3 text-sm font-semibold text-[#9ca194]"
-            aria-disabled="true"
-          >
-            <Settings className="h-4 w-4" />
-            Settings
-          </span>
           <button
             type="button"
             onClick={handleLogout}
