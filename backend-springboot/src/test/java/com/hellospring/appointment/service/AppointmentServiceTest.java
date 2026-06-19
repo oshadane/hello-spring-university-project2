@@ -87,19 +87,27 @@ class AppointmentServiceTest {
         lenient().when(appointmentRepository.saveAndFlush(any(Appointment.class)))
                 .thenAnswer(invocation -> {
                     Appointment appointment = invocation.getArgument(0);
-                    appointment.setId(UUID.randomUUID());
+                    if (appointment.getId() == null) {
+                        appointment.setId(UUID.randomUUID());
+                    }
                     appointment.setCreatedAt(LocalDateTime.now());
                     appointment.setUpdatedAt(LocalDateTime.now());
-                    for (AppointmentFavoriteSnapshot snapshot : appointment.getFavoriteSnapshots()) {
-                        snapshot.setId(UUID.randomUUID());
-                        snapshot.setCreatedAt(LocalDateTime.now());
+                    if (appointment.getFavoriteSnapshots() != null) {
+                        for (AppointmentFavoriteSnapshot snapshot : appointment.getFavoriteSnapshots()) {
+                            if (snapshot.getId() == null) {
+                                snapshot.setId(UUID.randomUUID());
+                            }
+                            snapshot.setCreatedAt(LocalDateTime.now());
+                        }
                     }
                     return appointment;
                 });
         lenient().when(appointmentSlotRepository.saveAndFlush(any(AppointmentSlot.class)))
                 .thenAnswer(invocation -> {
                     AppointmentSlot slot = invocation.getArgument(0);
-                    slot.setId(UUID.randomUUID());
+                    if (slot.getId() == null) {
+                        slot.setId(UUID.randomUUID());
+                    }
                     return slot;
                 });
     }
