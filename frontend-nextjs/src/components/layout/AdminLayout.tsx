@@ -11,6 +11,7 @@ import {
   MessagesSquare,
   Package,
   QrCode,
+  ScanSearch,
   Search,
   Settings,
   Shield,
@@ -32,6 +33,7 @@ const navItems = [
   { label: 'Appointments', href: ROUTES.ADMIN_APPOINTMENTS, icon: Calendar },
   { label: 'Notifications', href: ROUTES.ADMIN_NOTIFICATIONS, icon: Bell },
   { label: 'Chatbot Logs', href: ROUTES.ADMIN_CHATBOT, icon: MessagesSquare },
+  { label: 'Image Search Logs', href: ROUTES.ADMIN_IMAGE_SEARCH, icon: ScanSearch },
   { label: 'Customers', icon: Users },
   { label: 'Settings', href: ROUTES.ADMIN_SETTINGS, icon: Settings },
 ];

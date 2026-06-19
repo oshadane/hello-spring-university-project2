@@ -15,6 +15,7 @@ export const ROUTES = {
   ADMIN_INVENTORY: '/admin/inventory',
   ADMIN_NOTIFICATIONS: '/admin/notifications',
   ADMIN_CHATBOT: '/admin/chatbot',
+  ADMIN_IMAGE_SEARCH: '/admin/image-search',
   ADMIN_SETTINGS: '/admin/settings',
   STOCK_PRODUCTS: '/stock-manager/products',
   STOCK_INVENTORY: '/stock-manager/inventory',
