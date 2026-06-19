@@ -21,6 +21,7 @@ import com.hellospring.appointment.mapper.AppointmentMapper;
 import com.hellospring.appointment.repository.AppointmentRepository;
 import com.hellospring.appointment.repository.AppointmentSlotRepository;
 import com.hellospring.auth.security.CustomUserDetails;
+import com.hellospring.common.exception.BadRequestException;
 import com.hellospring.common.exception.ConflictException;
 import com.hellospring.favorite.entity.Favorite;
 import com.hellospring.favorite.entity.FavoriteSource;
@@ -135,6 +136,21 @@ class AppointmentServiceTest {
                 .thenReturn(List.of(past));
 
         assertThat(appointmentService.getAvailableSlots(date)).isEmpty();
+    }
+
+    @Test
+    void getAvailableSlotsIncludesOngoingSlotsForToday() {
+        LocalDate date = LocalDate.now();
+        AppointmentSlot ongoing = slot(date, 3, 0);
+        ongoing.setStartTime(LocalTime.MIN);
+        ongoing.setEndTime(LocalTime.MAX);
+        when(appointmentSlotRepository.findBySlotDateAndIsActiveTrueOrderByStartTimeAsc(date))
+                .thenReturn(List.of(ongoing));
+
+        List<AvailableSlotResponse> responses = appointmentService.getAvailableSlots(date);
+
+        assertThat(responses).hasSize(1);
+        assertThat(responses.get(0).id()).isEqualTo(ongoing.getId());
     }
 
     @Test
@@ -308,6 +324,43 @@ class AppointmentServiceTest {
         ArgumentCaptor<AppointmentSlot> slotCaptor = ArgumentCaptor.forClass(AppointmentSlot.class);
         verify(appointmentSlotRepository).saveAndFlush(slotCaptor.capture());
         assertThat(slotCaptor.getValue().getCreatedBy()).isEqualTo(owner.getId());
+    }
+
+    @Test
+    void createAppointmentSlotAllowsCurrentDateWhenEndTimeHasNotPassed() {
+        authenticate(Role.OWNER);
+        CreateAppointmentSlotRequest request = new CreateAppointmentSlotRequest(
+                LocalDate.now(),
+                LocalTime.MIN,
+                LocalTime.MAX,
+                3);
+        when(appointmentSlotRepository.existsBySlotDateAndStartTimeAndEndTime(
+                request.slotDate(), request.startTime(), request.endTime()))
+                .thenReturn(false);
+
+        AvailableSlotResponse response = appointmentService.createAppointmentSlot(request);
+
+        assertThat(response.slotDate()).isEqualTo(LocalDate.now());
+        verify(appointmentSlotRepository).saveAndFlush(any(AppointmentSlot.class));
+    }
+
+    @Test
+    void createAppointmentSlotRejectsCurrentDateWhenEndTimeHasPassed() {
+        if (LocalTime.now().isBefore(LocalTime.of(0, 2))) {
+            return; // Skip near midnight because there may not be a stable elapsed minute yet.
+        }
+        authenticate(Role.OWNER);
+        CreateAppointmentSlotRequest request = new CreateAppointmentSlotRequest(
+                LocalDate.now(),
+                LocalTime.MIN,
+                LocalTime.now().minusMinutes(1),
+                3);
+
+        assertThatThrownBy(() -> appointmentService.createAppointmentSlot(request))
+                .isInstanceOf(BadRequestException.class)
+                .hasMessage("Appointment slot is in the past");
+
+        verify(appointmentSlotRepository, never()).saveAndFlush(any(AppointmentSlot.class));
     }
 
     private User authenticate(Role role) {
