@@ -31,4 +31,19 @@ export const API_ROUTES = {
   IMAGE_SEARCH: '/image-search',
   ADMIN_IMAGE_SEARCH_LOGS: '/admin/image-search/logs',
   IMAGE_SEARCH_MY_LOGS: '/image-search/my/logs',
+  CART: {
+    BASE: '/cart',
+    ITEMS: '/cart/items',
+    CLEAR: '/cart/clear'
+  },
+  ORDERS: {
+    BASE: '/orders',
+    MY: '/orders/my',
+    FROM_CART: '/orders/from-cart'
+  },
+  PAYMENTS: {
+    BASE: '/payments',
+    MY: '/payments/my',
+    MANUAL: '/payments/manual'
+  }
 } as const;

@@ -19,6 +19,9 @@ import com.hellospring.order.repository.OrderRepository;
 import com.hellospring.product.entity.ProductVariant;
 import com.hellospring.user.entity.User;
 import com.hellospring.user.repository.UserRepository;
+import com.hellospring.payment.repository.PaymentRepository;
+import com.hellospring.payment.entity.Payment;
+import com.hellospring.payment.entity.PaymentStatus;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.security.SecureRandom;
@@ -46,6 +49,7 @@ public class OrderService {
     private final UserRepository userRepository;
     private final CartRepository cartRepository;
     private final InventoryService inventoryService;
+    private final PaymentRepository paymentRepository;
 
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final DateTimeFormatter ORDER_NUMBER_FORMAT = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss");
@@ -150,7 +154,7 @@ public class OrderService {
         Order order = orderRepository.findByIdAndCustomerId(orderId, customerId)
                 .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
 
-        if (order.getStatus() != OrderStatus.PENDING_PAYMENT) {
+        if (order.getStatus() != OrderStatus.PENDING_PAYMENT && order.getStatus() != OrderStatus.PENDING_BANK_TRANSFER) {
             throw new BadRequestException("Only pending orders can be cancelled");
         }
 
@@ -168,6 +172,11 @@ public class OrderService {
         order.setStatus(OrderStatus.CANCELLED);
         order.setCancelledAt(LocalDateTime.now());
         order = orderRepository.save(order);
+
+        paymentRepository.findByOrderId(orderId).ifPresent(payment -> {
+            payment.setStatus(PaymentStatus.CANCELLED);
+            paymentRepository.save(payment);
+        });
 
         return orderMapper.toResponse(order, order.getItems());
     }

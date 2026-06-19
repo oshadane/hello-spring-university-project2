@@ -17,6 +17,7 @@ import {
 import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
+import { CustomerPortalSidebar } from '@/components/layout/CustomerPortalSidebar';
 import { appointmentService } from '@/services/appointmentService';
 import { Appointment, AppointmentStatus } from '@/types/appointment';
 import { PaginatedResponse } from '@/types/api';
@@ -204,9 +205,11 @@ function AppointmentsContent() {
   return (
     <main className="flex-grow">
       <div className="w-full mx-auto px-4 md:px-8 lg:px-12 xl:px-16 py-8 lg:py-12">
-        <div className="flex flex-col gap-8">
-          {/* Header */}
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
+        <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
+          <CustomerPortalSidebar />
+          <div className="flex-grow min-w-0 flex flex-col gap-8">
+            {/* Header */}
+            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5">
             <div>
               <Link
                 href={ROUTES.CUSTOMER_PORTAL}
@@ -349,6 +352,7 @@ function AppointmentsContent() {
               </aside>
             </div>
           )}
+          </div>
         </div>
       </div>
 

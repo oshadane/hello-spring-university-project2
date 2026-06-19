@@ -69,17 +69,30 @@ export const Navbar = () => {
         );
       case 'CUSTOMER':
         return (
-          <Link
-            href={ROUTES.CUSTOMER_PORTAL}
-            className={`flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
-              isActive(ROUTES.CUSTOMER_PORTAL)
-                ? 'text-[var(--spring-olive)]'
-                : 'text-base-content/60 hover:text-base-content'
-            }`}
-          >
-            <Heart className="h-3.5 w-3.5" strokeWidth={2} />
-            My Portal
-          </Link>
+          <div className="flex items-center gap-4">
+            <Link
+              href={ROUTES.CART}
+              className={`flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+                isActive(ROUTES.CART)
+                  ? 'text-[var(--spring-olive)]'
+                  : 'text-base-content/60 hover:text-base-content'
+              }`}
+            >
+              <ShoppingBag className="h-3.5 w-3.5" strokeWidth={2} />
+              Cart
+            </Link>
+            <Link
+              href={ROUTES.CUSTOMER_PORTAL}
+              className={`flex items-center gap-1.5 text-[13px] font-semibold uppercase tracking-wider whitespace-nowrap transition-colors ${
+                isActive(ROUTES.CUSTOMER_PORTAL)
+                  ? 'text-[var(--spring-olive)]'
+                  : 'text-base-content/60 hover:text-base-content'
+              }`}
+            >
+              <Heart className="h-3.5 w-3.5" strokeWidth={2} />
+              My Portal
+            </Link>
+          </div>
         );
       default:
         return null;
@@ -268,15 +281,13 @@ export const Navbar = () => {
                 >
                   <Camera className="h-[18px] w-[18px]" strokeWidth={1.5} />
                 </Link>
-                <button
+                <Link
+                  href={ROUTES.CART}
                   className="text-base-content/50 hover:text-base-content transition-colors relative"
-                  aria-label="Shopping bag"
+                  aria-label="Shopping cart"
                 >
                   <ShoppingBag className="h-[18px] w-[18px]" strokeWidth={1.5} />
-                  <span className="absolute -top-1.5 -right-1.5 bg-[var(--spring-green-dark)] text-white text-[9px] font-bold h-4 w-4 rounded-full flex items-center justify-center">
-                    0
-                  </span>
-                </button>
+                </Link>
               </>
             )}
           </div>
@@ -399,15 +410,14 @@ export const Navbar = () => {
                 >
                   <Camera className="h-5 w-5" strokeWidth={1.5} />
                 </Link>
-                <button
+                <Link
+                  href={ROUTES.CART}
+                  onClick={() => setMobileOpen(false)}
                   className="text-base-content/60 hover:text-base-content transition-colors relative"
-                  aria-label="Shopping bag"
+                  aria-label="Shopping cart"
                 >
                   <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
-                  <span className="absolute -top-1.5 -right-1.5 bg-[var(--spring-green-dark)] text-white text-[9px] font-bold h-4 w-4 rounded-full flex items-center justify-center">
-                    0
-                  </span>
-                </button>
+                </Link>
               </div>
             )}
           </div>
