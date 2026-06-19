@@ -8,6 +8,7 @@ import {
   Calendar,
   LayoutDashboard,
   LogOut,
+  MessagesSquare,
   Package,
   QrCode,
   Search,
@@ -30,6 +31,7 @@ const navItems = [
   { label: 'QR Codes', icon: QrCode },
   { label: 'Appointments', href: ROUTES.ADMIN_APPOINTMENTS, icon: Calendar },
   { label: 'Notifications', href: ROUTES.ADMIN_NOTIFICATIONS, icon: Bell },
+  { label: 'Chatbot Logs', href: ROUTES.ADMIN_CHATBOT, icon: MessagesSquare },
   { label: 'Customers', icon: Users },
   { label: 'Settings', href: ROUTES.ADMIN_SETTINGS, icon: Settings },
 ];
