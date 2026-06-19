@@ -27,6 +27,7 @@ export const API_ROUTES = {
   CHATBOT_MESSAGES: '/chatbot/messages',
   CHATBOT_CONVERSATIONS_MY: '/chatbot/conversations/my',
   CHATBOT_CONVERSATIONS: '/chatbot/conversations',
+  ADMIN_CHATBOT_CONVERSATIONS: '/admin/chatbot/conversations',
   IMAGE_SEARCH: '/image-search',
   IMAGE_SEARCH_MY_LOGS: '/image-search/my/logs',
 } as const;

@@ -1,6 +1,7 @@
 export type ChatMessageSender = 'USER' | 'ASSISTANT' | 'SYSTEM';
 
 export type ChatConversationStatus = 'ACTIVE' | 'CLOSED';
+export type ChatConversationStatusFilter = ChatConversationStatus | 'ALL';
 
 export interface ChatRequest {
   conversationId?: string;
@@ -31,4 +32,11 @@ export interface ChatMessage {
   sender: ChatMessageSender;
   message: string;
   createdAt: string;
+}
+
+export interface ChatConversationParams {
+  status?: ChatConversationStatus;
+  page?: number;
+  size?: number;
+  sort?: string;
 }
