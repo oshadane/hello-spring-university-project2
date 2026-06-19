@@ -16,6 +16,14 @@ import { AdminLayout } from '@/components/layout/AdminLayout';
 import { adminAppointmentService } from '@/services/adminAppointmentService';
 import { AdminAppointment, AppointmentStatus, AvailableSlot } from '@/types/appointment';
 
+function pad(value: number): string {
+  return String(value).padStart(2, '0');
+}
+
+function toDateKey(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
 export default function AdminAppointmentsPage() {
   return (
     <ProtectedRoute allowedRoles={['OWNER']}>
@@ -84,6 +92,7 @@ function SlotsTab() {
   const [capacity, setCapacity] = useState<number | ''>('');
 
   const [selectedDate, setSelectedDate] = useState<string>('');
+  const todayKey = toDateKey(new Date());
 
   const fetchSlots = useCallback(async () => {
     setIsLoading(true);
@@ -108,7 +117,6 @@ function SlotsTab() {
 
   // Summaries
   const summary = useMemo(() => {
-    const today = new Date().toISOString().split('T')[0];
     let availableToday = 0;
     let upcoming = 0;
     let totalCapacity = 0;
@@ -119,16 +127,16 @@ function SlotsTab() {
       bookedCount += slot.bookedCount;
       const remaining = slot.remainingCapacity ?? Math.max(0, slot.capacity - slot.bookedCount);
       
-      if (slot.slotDate === today && remaining > 0 && (slot.isActive ?? slot.active !== false)) {
+      if (slot.slotDate === todayKey && remaining > 0 && (slot.isActive ?? slot.active !== false)) {
         availableToday++;
       }
-      if (slot.slotDate >= today) {
+      if (slot.slotDate >= todayKey) {
         upcoming++;
       }
     });
 
     return { availableToday, upcoming, totalCapacity, bookedCount };
-  }, [slots]);
+  }, [slots, todayKey]);
 
   const handleCreateSlot = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -197,6 +205,7 @@ function SlotsTab() {
         <input
           type="date"
           value={selectedDate}
+          min={todayKey}
           onChange={(e) => setSelectedDate(e.target.value)}
           className="w-full sm:w-auto h-10 px-3 rounded-lg border border-[#deded5] bg-white text-sm text-[#30352e] outline-none focus:border-[var(--spring-green)] focus:ring-2 focus:ring-[var(--spring-green)]/15"
         />
@@ -322,6 +331,7 @@ function SlotsTab() {
                   <input
                     type="date"
                     value={slotDate}
+                    min={todayKey}
                     onChange={e => setSlotDate(e.target.value)}
                     className="w-full h-10 px-3 rounded-lg border border-[#deded5] bg-white text-sm text-[#30352e] outline-none focus:border-[var(--spring-green)] focus:ring-2 focus:ring-[var(--spring-green)]/15"
                     required
@@ -501,7 +511,7 @@ function BookingsTab() {
           <div className="p-12 text-center">
             <Users className="h-12 w-12 text-[#b5bbae] mx-auto mb-3" />
             <h3 className="text-lg font-semibold text-[#2f352d]">No appointments found</h3>
-            <p className="text-[#6e7569] text-sm mt-1">Customers haven't booked any slots yet.</p>
+            <p className="text-[#6e7569] text-sm mt-1">Customers haven&apos;t booked any slots yet.</p>
           </div>
         ) : (
           <table className="w-full text-sm text-left whitespace-nowrap">

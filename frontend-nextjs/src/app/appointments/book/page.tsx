@@ -41,6 +41,13 @@ function parseDateKey(value: string): Date {
   return new Date(Number(year), Number(month) - 1, Number(day));
 }
 
+function isDateTimeBeforeNow(dateKey: string, time: string): boolean {
+  const date = parseDateKey(dateKey);
+  const [hours = '0', minutes = '0'] = time.split(':');
+  date.setHours(Number(hours), Number(minutes), 0, 0);
+  return date < new Date();
+}
+
 function formatMonth(date: Date): string {
   return date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 }
@@ -161,10 +168,15 @@ function BookAppointmentContent() {
         const startMin = current % 60;
         const endHour = Math.floor((current + 30) / 60);
         const endMin = (current + 30) % 60;
+        const chunkStartTime = `${pad(startHour)}:${pad(startMin)}:00`;
+
+        if (isDateTimeBeforeNow(selectedDate, chunkStartTime)) {
+          continue;
+        }
         
         chunks.push({
           parentSlotId: slot.id,
-          startTime: `${pad(startHour)}:${pad(startMin)}:00`,
+          startTime: chunkStartTime,
           endTime: `${pad(endHour)}:${pad(endMin)}:00`,
           capacity: getRemainingCapacity(slot),
           isLow: getRemainingCapacity(slot) <= 2
@@ -172,7 +184,7 @@ function BookAppointmentContent() {
       }
     });
     return chunks;
-  }, [availableSlots]);
+  }, [availableSlots, selectedDate]);
 
   const fetchSlots = useCallback(async () => {
     setIsLoadingSlots(true);

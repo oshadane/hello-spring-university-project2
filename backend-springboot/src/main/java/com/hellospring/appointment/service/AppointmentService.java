@@ -64,13 +64,13 @@ public class AppointmentService {
             validateDateNotPast(date);
             return appointmentSlotRepository.findBySlotDateAndIsActiveTrueOrderByStartTimeAsc(date).stream()
                     .filter(this::hasRemainingCapacity)
-                    .filter(this::isSlotInFuture)
+                    .filter(this::isSlotStillOpen)
                     .map(appointmentMapper::toAvailableSlotResponse)
                     .toList();
         } else {
             return appointmentSlotRepository.findBySlotDateGreaterThanEqualAndIsActiveTrueOrderBySlotDateAscStartTimeAsc(LocalDate.now()).stream()
                     .filter(this::hasRemainingCapacity)
-                    .filter(this::isSlotInFuture)
+                    .filter(this::isSlotStillOpen)
                     .map(appointmentMapper::toAvailableSlotResponse)
                     .toList();
         }
@@ -173,7 +173,7 @@ public class AppointmentService {
         if (!request.endTime().isAfter(request.startTime())) {
             throw new BadRequestException("End time must be after start time");
         }
-        if (LocalDateTime.of(request.slotDate(), request.startTime()).isBefore(LocalDateTime.now())) {
+        if (!LocalDateTime.of(request.slotDate(), request.endTime()).isAfter(LocalDateTime.now())) {
             throw new BadRequestException("Appointment slot is in the past");
         }
         if (appointmentSlotRepository.existsBySlotDateAndStartTimeAndEndTime(
@@ -293,7 +293,7 @@ public class AppointmentService {
             throw new ConflictException("Appointment slot is full");
         }
 
-        if (!isSlotInFuture(slot)) {
+        if (!isSlotStillOpen(slot)) {
             throw new BadRequestException("Appointment slot is in the past");
         }
     }
@@ -313,10 +313,10 @@ public class AppointmentService {
                 && slot.getBookedCount() < slot.getCapacity();
     }
 
-    private boolean isSlotInFuture(AppointmentSlot slot) {
+    private boolean isSlotStillOpen(AppointmentSlot slot) {
         return slot.getSlotDate() != null
-                && slot.getStartTime() != null
-                && !LocalDateTime.of(slot.getSlotDate(), slot.getStartTime()).isBefore(LocalDateTime.now());
+                && slot.getEndTime() != null
+                && LocalDateTime.of(slot.getSlotDate(), slot.getEndTime()).isAfter(LocalDateTime.now());
     }
 
     private User getCurrentCustomer() {
