@@ -36,8 +36,10 @@ function AdminChatbotContent() {
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isLoadingMessages, setIsLoadingMessages] = useState(false);
+  const [isClosingConversation, setIsClosingConversation] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [messageError, setMessageError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const conversations = useMemo(() => conversationPage?.content ?? [], [conversationPage]);
   const hasFilters = statusFilter !== 'ALL';
@@ -80,6 +82,7 @@ function AdminChatbotContent() {
     setSelectedConversation(conversation);
     setMessages([]);
     setMessageError(null);
+    setSuccessMessage(null);
     setIsLoadingMessages(true);
 
     try {
@@ -116,10 +119,47 @@ function AdminChatbotContent() {
     setSelectedConversation(null);
     setMessages([]);
     setMessageError(null);
+    setSuccessMessage(null);
   };
 
   const handleRefresh = () => {
+    setSuccessMessage(null);
     void loadConversations(true);
+  };
+
+  const handleCloseConversation = async () => {
+    if (!selectedConversation || selectedConversation.status === 'CLOSED' || isClosingConversation) {
+      return;
+    }
+
+    setIsClosingConversation(true);
+    setMessageError(null);
+    setSuccessMessage(null);
+
+    try {
+      const response = await chatbotService.closeAdminConversation(selectedConversation.id);
+      const closedConversation = response.data ?? {
+        ...selectedConversation,
+        status: 'CLOSED' as const,
+        updatedAt: new Date().toISOString(),
+      };
+
+      setSelectedConversation(closedConversation);
+      setConversationPage((currentPage) => currentPage
+        ? {
+            ...currentPage,
+            content: currentPage.content.map((conversation) =>
+              conversation.id === closedConversation.id ? closedConversation : conversation
+            ),
+          }
+        : currentPage);
+      setSuccessMessage(response.message || 'Chat conversation closed.');
+      await loadConversations(true);
+    } catch (caughtError) {
+      setMessageError(caughtError instanceof Error ? caughtError.message : 'Unable to close this conversation.');
+    } finally {
+      setIsClosingConversation(false);
+    }
   };
 
   const totalPages = conversationPage?.totalPages ?? 0;
@@ -140,6 +180,12 @@ function AdminChatbotContent() {
       {error && (
         <div className="rounded-xl border border-[#fecaca] bg-[#fef2f2] px-5 py-3.5 text-sm font-bold text-[#991b1b] shadow-sm">
           {error}
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] px-5 py-3.5 text-sm font-bold text-[#166534] shadow-sm">
+          {successMessage}
         </div>
       )}
 
@@ -213,7 +259,9 @@ function AdminChatbotContent() {
         conversation={selectedConversation}
         messages={messages}
         isLoading={isLoadingMessages}
+        isClosing={isClosingConversation}
         error={messageError}
+        onCloseConversation={handleCloseConversation}
       />
     </div>
   );

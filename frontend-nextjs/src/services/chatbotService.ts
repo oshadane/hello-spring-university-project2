@@ -117,4 +117,12 @@ export const chatbotService = {
       `${API_ROUTES.ADMIN_CHATBOT_CONVERSATIONS}/${conversationId}/messages`
     );
   },
+
+  async closeAdminConversation(
+    conversationId: string
+  ): Promise<ApiResponse<ChatConversation>> {
+    return apiPost<undefined, ApiResponse<ChatConversation>>(
+      `${API_ROUTES.ADMIN_CHATBOT_CONVERSATIONS}/${conversationId}/close`
+    );
+  },
 };
